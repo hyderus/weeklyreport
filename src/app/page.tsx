@@ -160,9 +160,9 @@ export default function WeeklyReportHomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-black font-normal">
-      {/* Top Navbar - Clean White Background, Black Text and Borders */}
-      <header className="no-print bg-white text-black border-b border-black sticky top-0 z-50">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F2] print:bg-white text-black font-normal">
+      {/* Top Navbar */}
+      <header className="no-print bg-[#FAF7F2] text-black border-b border-black sticky top-0 z-50">
         <div className="w-full px-3 sm:px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="w-8 h-8 bg-black text-white flex items-center justify-center font-bold">
@@ -226,10 +226,10 @@ export default function WeeklyReportHomePage() {
         </div>
       </header>
 
-      {/* Main Container - Full Width so all 25 columns breathe with zero sideways scroll */}
-      <main className="flex-1 w-full px-2 sm:px-4 py-3 space-y-3 bg-white text-black">
+      {/* Main Container */}
+      <main className="flex-1 w-full px-2 sm:px-4 py-3 space-y-3 bg-[#FAF7F2] print:bg-white text-black">
         {/* Filter Controls Bar */}
-        <div className="no-print bg-white p-2.5 border border-black space-y-2">
+        <div className="no-print bg-[#FAF7F2] p-2.5 border border-black space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-3">
               {/* Year Select */}
@@ -416,7 +416,7 @@ export default function WeeklyReportHomePage() {
       />
 
       {/* Footer */}
-      <footer className="no-print mt-auto py-2 bg-white border-t border-black text-center text-xs text-black">
+      <footer className="no-print mt-auto py-2 bg-[#FAF7F2] border-t border-black text-center text-xs text-black">
         <p>{branchInfo.orgName} • সাপ্তাহিক প্রতিবেদন ও একাধিক মাঠ কর্মকর্তার সমন্বিত রিপোর্ট জেনারেটর</p>
       </footer>
     </div>

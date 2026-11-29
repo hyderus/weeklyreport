@@ -32,7 +32,7 @@ export const MultiOfficerConsolidatedView: React.FC<MultiOfficerConsolidatedProp
   const { officers, grandTotal } = consolidatedData;
 
   return (
-    <div className="space-y-4 bg-white text-black">
+    <div className="space-y-4 bg-[#FAF7F2] text-black">
       {/* Top KPI Cards (Black text, white bg, thin clean borders) */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
         <div className="bg-white p-3 rounded-lg border border-black flex flex-col justify-between">

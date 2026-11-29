@@ -29,8 +29,8 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   const totalEndingSavings = rows.reduce((s, r) => s + (r.endingSavingsBalance || 100000), 0);
 
   return (
-    <div className="bg-white text-black border border-black p-3 w-full">
-      <div className="text-center mb-3 border-b border-black pb-2">
+    <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
+      <div className="text-center mb-3 pb-2">
         {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
         <div className="text-xs font-semibold text-black mt-0.5">{branchName}</div>
         {branchAddress && <div className="text-[11px] text-black mt-0.5">{branchAddress}</div>}
@@ -48,7 +48,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
       </div>
 
       <div className="w-full overflow-hidden">
-        <table className="table-fixed w-full border-collapse border border-black text-xs text-left bg-white text-black">
+        <table className="table-fixed w-full border-collapse border border-black text-xs text-left bg-[#FAF7F2] print:bg-white text-black">
           <colgroup>
             <col style={{ width: "5%" }} />   {/* ক্রমিক */}
             <col style={{ width: "25%" }} />  {/* সমিতির নাম */}
@@ -59,7 +59,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
             <col style={{ width: "15%" }} />  {/* সমাপনী সঞ্চয় */}
           </colgroup>
           <thead>
-            <tr className="bg-white text-black font-bold border-b border-black text-center">
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-b border-black text-center">
               <th className="border border-black px-2 py-1.5 w-12 text-center">ক্রমিক</th>
               <th className="border border-black px-3 py-1.5 text-left">সমিতির নাম ও কোড</th>
               <th className="border border-black px-2 py-1.5 text-center">সদস্য</th>
@@ -116,7 +116,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
           </tbody>
           {rows.length > 0 && (
             <tfoot>
-              <tr className="bg-white text-black font-bold border-t-2 border-black text-xs">
+              <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black text-xs">
                 <td colSpan={2} className="border border-black px-3 py-1.5 text-center font-bold">
                   সর্বমোট
                 </td>

@@ -61,9 +61,9 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
   const totalClosedCumulativeAmount = rows.reduce((s, r) => s + (r.closedCumulativeAmount || 0), 0);
 
   return (
-    <div className="bg-white text-black border border-black p-3 w-full">
+    <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
       {/* Header */}
-      <div className="text-center mb-2 border-b border-black pb-2">
+      <div className="text-center mb-2 pb-2">
         {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
         <div className="text-xs font-semibold text-black mt-0.5">{branchName}</div>
         {branchAddress && <div className="text-[11px] text-black mt-0.5">{branchAddress}</div>}
@@ -82,7 +82,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
 
       {/* 22-Column Official Table (Numbering removed from labels, Principal & Interest merged with sub-breakdown) */}
       <div className="w-full overflow-hidden">
-        <table className="table-fixed w-full border-collapse border border-black text-[9.5px] leading-tight text-black bg-white">
+        <table className="table-fixed w-full border-collapse border border-black text-[9.5px] leading-tight text-black bg-[#FAF7F2] print:bg-white">
           <colgroup>
             <col style={{ width: "3.0%" }} />  {/* ক্রমিক */}
             <col style={{ width: "11.0%" }} /> {/* সমিতির নাম */}
@@ -109,7 +109,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
           </colgroup>
           <thead>
             {/* Header Row 1: Groups (No numbering in descriptions) */}
-            <tr className="bg-white text-black font-bold border-b border-black text-center">
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-b border-black text-center">
               <th rowSpan={2} className="border border-black px-0.5 py-1">ক্রমিক</th>
               <th rowSpan={2} className="border border-black px-1 py-1">সমিতির নাম</th>
               <th rowSpan={2} className="border border-black px-0.5 py-1">সমিতি</th>
@@ -125,7 +125,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
               <th colSpan={2} className="border border-black px-0.5 py-0.5">পূর্ণ পরিশোধ (এ পর্যন্ত)</th>
             </tr>
             {/* Header Row 2: Sub-columns (Numbering removed completely) */}
-            <tr className="bg-white text-black font-semibold border-b border-black text-center">
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-semibold border-b border-black text-center">
               <th className="border border-black px-0.5 py-0.5">এ পর্যন্ত</th>
               <th className="border border-black px-0.5 py-0.5">বর্তমান</th>
               <th className="border border-black px-0.5 py-0.5">এ সপ্তাহে</th>
@@ -245,7 +245,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
             )}
           </tbody>
           <tfoot>
-            <tr className="bg-white text-black font-bold border-t-2 border-black">
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black">
               <td colSpan={2} className="border border-black px-1 py-1 text-center font-bold">
                 সর্বমোট
               </td>
@@ -327,7 +327,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
       </div>
 
       {/* Signature Section */}
-      <div className="mt-6 pt-4 border-t border-black grid grid-cols-3 gap-4 text-center text-xs text-black">
+      <div className="mt-6 pt-4 grid grid-cols-3 gap-4 text-center text-xs text-black">
         <div>
           <div className="border-t border-black w-36 mx-auto pt-1 font-bold">
             প্রতিবেদন প্রস্তুতকারী
