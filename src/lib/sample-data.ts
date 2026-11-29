@@ -1,6 +1,6 @@
 // Officer dataset definitions and optional demo templates
 
-import { WeeklyLoanReportRowData } from "./report-engine";
+import { WeeklyLoanReportRowData, WeeklySavingsReportRowData, SavingsOfficerDataset } from "./report-engine";
 
 export interface OfficerDataset {
   officerId: string;
@@ -13,6 +13,7 @@ export interface OfficerDataset {
 
 // Default is completely EMPTY (Purged of mock data)
 export const DEFAULT_OFFICERS_DATA: OfficerDataset[] = [];
+export const DEFAULT_SAVINGS_OFFICERS_DATA: SavingsOfficerDataset[] = [];
 
 // Optional sample template if user explicitly requests to load demo data
 export const DEMO_SAMPLE_OFFICERS: OfficerDataset[] = [

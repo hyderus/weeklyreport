@@ -13,8 +13,13 @@ import {
   UserPlus
 } from "lucide-react";
 
-import { DEFAULT_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
-import { consolidateOfficersWeeklyReport, WeeklyLoanReportRowData } from "@/lib/report-engine";
+import { DEFAULT_OFFICERS_DATA, DEFAULT_SAVINGS_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
+import { 
+  consolidateOfficersWeeklyReport, 
+  WeeklyLoanReportRowData, 
+  WeeklySavingsReportRowData, 
+  SavingsOfficerDataset 
+} from "@/lib/report-engine";
 import { BANGLA_MONTHS, getAutomaticWeekRange, getMonthWeeks, toBanglaDigits } from "@/lib/date-utils";
 import { MultiOfficerConsolidatedView } from "@/components/MultiOfficerConsolidatedView";
 import { WeeklyLoanReportView } from "@/components/WeeklyLoanReportView";
@@ -24,7 +29,9 @@ import { AddOfficerModal } from "@/components/AddOfficerModal";
 import { OfficerDetailModal } from "@/components/OfficerDetailModal";
 
 export default function WeeklyReportHomePage() {
-  const [officersData, setOfficersData] = useState<OfficerDataset[]>(DEFAULT_OFFICERS_DATA);
+  // Completely separate state for Loan and Savings reports
+  const [loanOfficersData, setLoanOfficersData] = useState<OfficerDataset[]>(DEFAULT_OFFICERS_DATA);
+  const [savingsOfficersData, setSavingsOfficersData] = useState<SavingsOfficerDataset[]>(DEFAULT_SAVINGS_OFFICERS_DATA);
   const [selectedOfficerId, setSelectedOfficerId] = useState<string>("ALL");
   const [activeTab, setActiveTab] = useState<"consolidated" | "loan27" | "savings16">("consolidated");
 
@@ -45,12 +52,14 @@ export default function WeeklyReportHomePage() {
   // Load from localStorage on client mount if available
   useEffect(() => {
     try {
-      const savedOfficers = localStorage.getItem("mfi_weekly_officers_data");
-      if (savedOfficers) {
-        const parsed = JSON.parse(savedOfficers);
+      // 1. Load Loan Report Officers
+      const savedLoan = localStorage.getItem("mfi_weekly_loan_officers_data") || localStorage.getItem("mfi_weekly_officers_data");
+      let initialLoan: OfficerDataset[] = [];
+      if (savedLoan) {
+        const parsed = JSON.parse(savedLoan);
         if (Array.isArray(parsed)) {
           // Sanitize any mock data and convert all English numbers in names to Bangla
-          const sanitized = parsed.map((officer: OfficerDataset) => ({
+          initialLoan = parsed.map((officer: OfficerDataset) => ({
             ...officer,
             officerName: toBanglaDigits(officer.officerName),
             rows: officer.rows.map((r) => {
@@ -100,8 +109,36 @@ export default function WeeklyReportHomePage() {
               return baseRow;
             }),
           }));
-          setOfficersData(sanitized);
+          setLoanOfficersData(initialLoan);
         }
+      }
+
+      // 2. Load Savings Report Officers (COMPLETELY SEPARATE)
+      const savedSavings = localStorage.getItem("mfi_weekly_savings_officers_data");
+      if (savedSavings) {
+        const parsedSavings = JSON.parse(savedSavings);
+        if (Array.isArray(parsedSavings)) {
+          const sanitizedSavings = parsedSavings.map((officer: SavingsOfficerDataset) => ({
+            ...officer,
+            officerName: toBanglaDigits(officer.officerName),
+            rows: (officer.rows || []).map((r) => ({
+              ...r,
+              samityOrOfficerName: toBanglaDigits(r.samityOrOfficerName),
+            })),
+          }));
+          setSavingsOfficersData(sanitizedSavings);
+        }
+      } else if (initialLoan.length > 0) {
+        // Initialize savings officer shells with EMPTY rows (Never pull loan data into savings!)
+        const separateSavings = initialLoan.map((lo) => ({
+          officerId: lo.officerId,
+          officerName: lo.officerName,
+          officerCode: lo.officerCode,
+          branchName: lo.branchName,
+          phone: lo.phone,
+          rows: [],
+        }));
+        setSavingsOfficersData(separateSavings);
       }
 
       const savedBranch = localStorage.getItem("mfi_weekly_branch_info");
@@ -128,7 +165,8 @@ export default function WeeklyReportHomePage() {
     }
   }, []);
 
-  const handleUpdateOfficersData = (newData: OfficerDataset[]) => {
+  // Update and persist Loan Officers Data
+  const handleUpdateLoanOfficersData = (newData: OfficerDataset[]) => {
     const sanitized = newData.map((o) => ({
       ...o,
       officerName: toBanglaDigits(o.officerName),
@@ -137,9 +175,28 @@ export default function WeeklyReportHomePage() {
         samityOrOfficerName: toBanglaDigits(r.samityOrOfficerName),
       })),
     }));
-    setOfficersData(sanitized);
+    setLoanOfficersData(sanitized);
     try {
+      localStorage.setItem("mfi_weekly_loan_officers_data", JSON.stringify(sanitized));
       localStorage.setItem("mfi_weekly_officers_data", JSON.stringify(sanitized));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Update and persist Savings Officers Data (COMPLETELY SEPARATE)
+  const handleUpdateSavingsOfficersData = (newData: SavingsOfficerDataset[]) => {
+    const sanitized = newData.map((o) => ({
+      ...o,
+      officerName: toBanglaDigits(o.officerName),
+      rows: o.rows.map((r) => ({
+        ...r,
+        samityOrOfficerName: toBanglaDigits(r.samityOrOfficerName),
+      })),
+    }));
+    setSavingsOfficersData(sanitized);
+    try {
+      localStorage.setItem("mfi_weekly_savings_officers_data", JSON.stringify(sanitized));
     } catch (e) {
       console.error(e);
     }
@@ -154,77 +211,153 @@ export default function WeeklyReportHomePage() {
     }
   };
 
+  // Combined unique list of officers for navbar selection
+  const officersList = useMemo(() => {
+    const map = new Map<string, { officerId: string; officerName: string; officerCode: string; branchName: string; phone?: string }>();
+    loanOfficersData.forEach((o) => {
+      map.set(o.officerId, { officerId: o.officerId, officerName: o.officerName, officerCode: o.officerCode, branchName: o.branchName, phone: o.phone });
+    });
+    savingsOfficersData.forEach((o) => {
+      if (!map.has(o.officerId)) {
+        map.set(o.officerId, { officerId: o.officerId, officerName: o.officerName, officerCode: o.officerCode, branchName: o.branchName, phone: o.phone });
+      }
+    });
+    return Array.from(map.values());
+  }, [loanOfficersData, savingsOfficersData]);
+
   const handleAddOfficer = (newOfficer: OfficerDataset) => {
-    const updated = [...officersData, newOfficer];
-    handleUpdateOfficersData(updated);
+    const updatedLoan = [...loanOfficersData, newOfficer];
+    const newSavingsOff: SavingsOfficerDataset = {
+      officerId: newOfficer.officerId,
+      officerName: newOfficer.officerName,
+      officerCode: newOfficer.officerCode,
+      branchName: newOfficer.branchName,
+      phone: newOfficer.phone,
+      rows: [], // EMPTY rows! Never pull loan rows into savings!
+    };
+    const updatedSavings = [...savingsOfficersData, newSavingsOff];
+    handleUpdateLoanOfficersData(updatedLoan);
+    handleUpdateSavingsOfficersData(updatedSavings);
     setSelectedOfficerId(newOfficer.officerId);
   };
 
   const handleUpdateSingleOfficer = (updatedOfficer: OfficerDataset) => {
-    const updated = officersData.map((o) =>
+    const updatedLoan = loanOfficersData.map((o) =>
       o.officerId === updatedOfficer.officerId ? updatedOfficer : o
     );
-    handleUpdateOfficersData(updated);
+    const updatedSavings = savingsOfficersData.map((o) =>
+      o.officerId === updatedOfficer.officerId
+        ? {
+            ...o,
+            officerName: updatedOfficer.officerName,
+            officerCode: updatedOfficer.officerCode,
+            branchName: updatedOfficer.branchName,
+            phone: updatedOfficer.phone,
+          }
+        : o
+    );
+    handleUpdateLoanOfficersData(updatedLoan);
+    handleUpdateSavingsOfficersData(updatedSavings);
   };
 
   const handleDeleteOfficer = (officerId: string) => {
-    const updated = officersData.filter((o) => o.officerId !== officerId);
-    handleUpdateOfficersData(updated);
+    const updatedLoan = loanOfficersData.filter((o) => o.officerId !== officerId);
+    const updatedSavings = savingsOfficersData.filter((o) => o.officerId !== officerId);
+    handleUpdateLoanOfficersData(updatedLoan);
+    handleUpdateSavingsOfficersData(updatedSavings);
     if (selectedOfficerId === officerId) {
       setSelectedOfficerId("ALL");
     }
   };
 
   const handlePurgeAllData = () => {
-    if (confirm("আপনি কি নিশ্চিত সমস্ত কর্মকর্তার ডাটা মুছে ফেলতে চান?")) {
-      handleUpdateOfficersData([]);
-      setSelectedOfficerId("ALL");
+    if (activeTab === "savings16") {
+      if (confirm("আপনি কি নিশ্চিত সঞ্চয় প্রতিবেদনের সমস্ত তথ্য মুছে ফেলতে চান?")) {
+        handleUpdateSavingsOfficersData([]);
+        setSelectedOfficerId("ALL");
+      }
+    } else if (activeTab === "loan27") {
+      if (confirm("আপনি কি নিশ্চিত ঋণ প্রতিবেদনের সমস্ত তথ্য মুছে ফেলতে চান?")) {
+        handleUpdateLoanOfficersData([]);
+        setSelectedOfficerId("ALL");
+      }
+    } else {
+      if (confirm("আপনি কি নিশ্চিত সমস্ত প্রতিবেদনের তথ্য মুছে ফেলতে চান?")) {
+        handleUpdateLoanOfficersData([]);
+        handleUpdateSavingsOfficersData([]);
+        setSelectedOfficerId("ALL");
+      }
     }
   };
 
-  // Zero-out all numbers across all samities (Clean start)
+  // Zero-out numbers across samities for the active report
   const handleZeroOutAllData = () => {
-    if (confirm("আপনি কি নিশ্চিত সমস্ত হিসাবের সংখ্যা শূন্য (০) করতে চান?")) {
-      const updated = officersData.map((o) => ({
-        ...o,
-        rows: o.rows.map((r) => ({
-          ...r,
-          cumulativeBorrowers: 0,
-          activeBorrowers: 0,
-          thisWeekNewBorrowers: 0,
-          thisWeekDefaulters: 0,
-          pastDisbursedPrincipal: 0,
-          startOverdueCount: 0,
-          startOverdueAmount: 0,
-          openingPrincipal: 0,
-          openingInterest: 0,
-          duePrincipal: 0,
-          dueInterest: 0,
-          recoveredAdvance: 0,
-          recoveredArrear: 0,
-          recoveredTotal: 0,
-          disbursedThisWeek: 0,
-          serviceChargeAssessed: 0,
-          endingPrincipal: 0,
-          endingInterest: 0,
-          endingOverdueCount: 0,
-          endingOverdueAmount: 0,
-          closedThisWeekCount: 0,
-          closedThisWeekAmount: 0,
-          closedCumulativeCount: 0,
-          closedCumulativeAmount: 0,
-          savingsCollection: 0,
-          savingsRefund: 0,
-          endingSavingsBalance: 0,
-        })),
-      }));
-      handleUpdateOfficersData(updated);
+    if (activeTab === "savings16") {
+      if (confirm("আপনি কি নিশ্চিত সঞ্চয় প্রতিবেদনের সমস্ত হিসাবের সংখ্যা শূন্য (০) করতে চান?")) {
+        const updated = savingsOfficersData.map((o) => ({
+          ...o,
+          rows: o.rows.map((r) => ({
+            ...r,
+            cumulativeMembers: 0,
+            newMembers: 0,
+            leavingMembers: 0,
+            currentMembers: 0,
+            meetingAttendees: 0,
+            partialWithdrawers: 0,
+            fullWithdrawers: 0,
+            savingsDefaulters: 0,
+            activeSavers: 0,
+            openingBalance: 0,
+            savingsCollection: 0,
+            savingsRefund: 0,
+            endingSavingsBalance: 0,
+          })),
+        }));
+        handleUpdateSavingsOfficersData(updated);
+      }
+    } else {
+      if (confirm("আপনি কি নিশ্চিত ঋণ প্রতিবেদনের সমস্ত হিসাবের সংখ্যা শূন্য (০) করতে চান?")) {
+        const updated = loanOfficersData.map((o) => ({
+          ...o,
+          rows: o.rows.map((r) => ({
+            ...r,
+            cumulativeBorrowers: 0,
+            activeBorrowers: 0,
+            thisWeekNewBorrowers: 0,
+            thisWeekDefaulters: 0,
+            pastDisbursedPrincipal: 0,
+            startOverdueCount: 0,
+            startOverdueAmount: 0,
+            openingPrincipal: 0,
+            openingInterest: 0,
+            duePrincipal: 0,
+            dueInterest: 0,
+            recoveredAdvance: 0,
+            recoveredArrear: 0,
+            recoveredTotal: 0,
+            disbursedThisWeek: 0,
+            serviceChargeAssessed: 0,
+            endingPrincipal: 0,
+            endingInterest: 0,
+            endingOverdueCount: 0,
+            endingOverdueAmount: 0,
+            closedThisWeekCount: 0,
+            closedThisWeekAmount: 0,
+            closedCumulativeCount: 0,
+            closedCumulativeAmount: 0,
+            savingsCollection: 0,
+            savingsRefund: 0,
+            endingSavingsBalance: 0,
+          })),
+        }));
+        handleUpdateLoanOfficersData(updated);
+      }
     }
   };
 
-  // Direct table cell editing & autocalculation
-  const handleUpdateRowField = (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => {
-    const updated = officersData.map((officer) => {
+  // Direct table cell editing & autocalculation for Loan Report
+  const handleUpdateLoanRowField = (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => {
+    const updated = loanOfficersData.map((officer) => {
       const rowIndex = officer.rows.findIndex((r) => r.id === rowId);
       if (rowIndex === -1) return officer;
 
@@ -260,13 +393,13 @@ export default function WeeklyReportHomePage() {
       return { ...officer, rows: updatedRows };
     });
 
-    handleUpdateOfficersData(updated);
+    handleUpdateLoanOfficersData(updated);
   };
 
-  // Add row directly from table view
-  const handleAddRowFromTable = () => {
+  // Add row directly to Loan Report
+  const handleAddLoanRow = () => {
     let targetOfficerId = selectedOfficerId;
-    let updatedOfficers = [...officersData];
+    let updatedOfficers = [...loanOfficersData];
 
     if (updatedOfficers.length === 0) {
       const newOffId = `fo-${Date.now()}`;
@@ -291,7 +424,7 @@ export default function WeeklyReportHomePage() {
       const targetOfficer = updatedOfficers[officerIndex];
       const samityNum = targetOfficer.rows.length + 1;
       const newRow: WeeklyLoanReportRowData = {
-        id: `s-${Date.now()}-${samityNum}`,
+        id: `loan-${Date.now()}-${samityNum}`,
         samityOrOfficerName: `সমিতি ${toBanglaDigits(samityNum)}`,
         samityCode: `${targetOfficer.officerCode || "FO"}-0${samityNum}`,
         officerId: targetOfficer.officerId,
@@ -321,6 +454,109 @@ export default function WeeklyReportHomePage() {
         closedThisWeekAmount: 0,
         closedCumulativeCount: 0,
         closedCumulativeAmount: 0,
+      };
+
+      updatedOfficers[officerIndex] = {
+        ...targetOfficer,
+        rows: [...targetOfficer.rows, newRow],
+      };
+
+      handleUpdateLoanOfficersData(updatedOfficers);
+    }
+  };
+
+  // Delete row directly from Loan Report
+  const handleDeleteLoanRow = (rowId: string) => {
+    const updated = loanOfficersData.map((o) => ({
+      ...o,
+      rows: o.rows.filter((r) => r.id !== rowId),
+    }));
+    handleUpdateLoanOfficersData(updated);
+  };
+
+  // Direct table cell editing & autocalculation for Savings Report (COMPLETELY SEPARATE)
+  const handleUpdateSavingsRowField = (rowId: string, field: keyof WeeklySavingsReportRowData, val: any) => {
+    const updated = savingsOfficersData.map((officer) => {
+      const rowIndex = officer.rows.findIndex((r) => r.id === rowId);
+      if (rowIndex === -1) return officer;
+
+      const updatedRows = [...officer.rows];
+      const targetRow = { ...updatedRows[rowIndex] };
+      (targetRow as any)[field] = field === "samityOrOfficerName" ? toBanglaDigits(val) : val;
+
+      // Autocalculate members if appropriate
+      if (field === "cumulativeMembers" || field === "newMembers" || field === "leavingMembers") {
+        const cum = targetRow.cumulativeMembers || 0;
+        const nMember = targetRow.newMembers || 0;
+        const lMember = targetRow.leavingMembers || 0;
+        if (targetRow.currentMembers === 0 || targetRow.currentMembers === undefined || field === "cumulativeMembers") {
+          targetRow.currentMembers = Math.max(0, cum + nMember - lMember);
+        }
+      }
+
+      // Autocalculate savings amounts
+      const open = targetRow.openingBalance || 0;
+      const dep = targetRow.savingsCollection || 0;
+      const ref = targetRow.savingsRefund || 0;
+
+      if (field === "openingBalance" || field === "savingsCollection" || field === "savingsRefund") {
+        targetRow.endingSavingsBalance = Math.max(0, open + dep - ref);
+      } else if (field === "endingSavingsBalance") {
+        if (targetRow.openingBalance === 0) {
+          targetRow.openingBalance = Math.max(0, (targetRow.endingSavingsBalance || 0) - dep + ref);
+        }
+      }
+
+      updatedRows[rowIndex] = targetRow;
+      return { ...officer, rows: updatedRows };
+    });
+
+    handleUpdateSavingsOfficersData(updated);
+  };
+
+  // Add row directly to Savings Report (COMPLETELY SEPARATE)
+  const handleAddSavingsRow = () => {
+    let targetOfficerId = selectedOfficerId;
+    let updatedOfficers = [...savingsOfficersData];
+
+    if (updatedOfficers.length === 0) {
+      const loanOfficer = loanOfficersData[0];
+      const newOffId = loanOfficer ? loanOfficer.officerId : `fo-${Date.now()}`;
+      const newOff: SavingsOfficerDataset = {
+        officerId: newOffId,
+        officerName: loanOfficer ? loanOfficer.officerName : "মাঠ কর্মকর্তা ১",
+        officerCode: loanOfficer ? loanOfficer.officerCode : "FO-101",
+        branchName: branchInfo.branchName || "পাথরাইল শাখা",
+        rows: [],
+      };
+      updatedOfficers = [newOff];
+      targetOfficerId = newOffId;
+    }
+
+    const officerIndex = targetOfficerId === "ALL"
+      ? 0
+      : updatedOfficers.findIndex((o) => o.officerId === targetOfficerId);
+
+    if (officerIndex !== -1) {
+      const targetOfficer = updatedOfficers[officerIndex];
+      const samityNum = targetOfficer.rows.length + 1;
+      const newRow: WeeklySavingsReportRowData = {
+        id: `sav-${Date.now()}-${samityNum}`,
+        samityOrOfficerName: `সমিতি ${toBanglaDigits(samityNum)}`,
+        samityCode: `${targetOfficer.officerCode || "FO"}-0${samityNum}`,
+        officerId: targetOfficer.officerId,
+        officerName: targetOfficer.officerName,
+        samityCount: 1,
+        cumulativeMembers: 0,
+        newMembers: 0,
+        leavingMembers: 0,
+        currentMembers: 0,
+        meetingAttendees: 0,
+        partialWithdrawers: 0,
+        fullWithdrawers: 0,
+        savingsDefaulters: 0,
+        activeSavers: 0,
+        openingBalance: 0,
         savingsCollection: 0,
         savingsRefund: 0,
         endingSavingsBalance: 0,
@@ -331,17 +567,17 @@ export default function WeeklyReportHomePage() {
         rows: [...targetOfficer.rows, newRow],
       };
 
-      handleUpdateOfficersData(updatedOfficers);
+      handleUpdateSavingsOfficersData(updatedOfficers);
     }
   };
 
-  // Delete row directly
-  const handleDeleteRowFromTable = (rowId: string) => {
-    const updated = officersData.map((o) => ({
+  // Delete row directly from Savings Report
+  const handleDeleteSavingsRow = (rowId: string) => {
+    const updated = savingsOfficersData.map((o) => ({
       ...o,
       rows: o.rows.filter((r) => r.id !== rowId),
     }));
-    handleUpdateOfficersData(updated);
+    handleUpdateSavingsOfficersData(updated);
   };
 
   // Date and Week filters
@@ -403,10 +639,10 @@ export default function WeeklyReportHomePage() {
     }));
   }, [monthIndex, weekNo, weekRange.dateRangeBangla, weekOptions]);
 
-  // Consolidate reports across all officers
+  // Consolidate reports across all officers (Loan Report)
   const consolidated = useMemo(() => {
     return consolidateOfficersWeeklyReport(
-      officersData.map((o) => ({
+      loanOfficersData.map((o) => ({
         officerId: o.officerId,
         officerName: o.officerName,
         officerCode: o.officerCode,
@@ -415,19 +651,28 @@ export default function WeeklyReportHomePage() {
       })),
       0
     );
-  }, [officersData, branchInfo.branchName]);
+  }, [loanOfficersData, branchInfo.branchName]);
 
-  // Filtered rows for 27-column and 16-column views based on selected officer
-  const displayRows = useMemo(() => {
+  // Filtered rows for 24-column Loan Report
+  const loanDisplayRows = useMemo(() => {
     if (selectedOfficerId === "ALL") {
-      return officersData.flatMap((o) => o.rows);
+      return loanOfficersData.flatMap((o) => o.rows);
     }
-    const found = officersData.find((o) => o.officerId === selectedOfficerId);
+    const found = loanOfficersData.find((o) => o.officerId === selectedOfficerId);
     return found ? found.rows : [];
-  }, [officersData, selectedOfficerId]);
+  }, [loanOfficersData, selectedOfficerId]);
 
-  const currentOfficerObj = officersData.find((o) => o.officerId === selectedOfficerId);
-  const officerBeingManaged = officersData.find((o) => o.officerId === managingOfficerId) || null;
+  // Filtered rows for 16-column Savings Report - COMPLETELY SEPARATE
+  const savingsDisplayRows = useMemo(() => {
+    if (selectedOfficerId === "ALL") {
+      return savingsOfficersData.flatMap((o) => o.rows);
+    }
+    const found = savingsOfficersData.find((o) => o.officerId === selectedOfficerId);
+    return found ? found.rows : [];
+  }, [savingsOfficersData, selectedOfficerId]);
+
+  const currentOfficerObj = officersList.find((o) => o.officerId === selectedOfficerId);
+  const officerBeingManaged = loanOfficersData.find((o) => o.officerId === managingOfficerId) || null;
 
   const handlePrint = () => {
     window.print();
@@ -480,7 +725,7 @@ export default function WeeklyReportHomePage() {
               <Building2 className="w-3.5 h-3.5" />
               <span>শাখার ঠিকানা</span>
             </button>
-            {officersData.length > 0 && (
+            {(activeTab === "savings16" ? savingsDisplayRows.length > 0 : loanDisplayRows.length > 0) && (
               <button
                 onClick={handleZeroOutAllData}
                 className="flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-100 text-black border border-black text-xs font-bold transition-colors"
@@ -489,7 +734,7 @@ export default function WeeklyReportHomePage() {
                 <span>ডাটা ০ করুন</span>
               </button>
             )}
-            {officersData.length > 0 && (
+            {(activeTab === "savings16" ? savingsDisplayRows.length > 0 : loanDisplayRows.length > 0) && (
               <button
                 onClick={handlePurgeAllData}
                 className="flex items-center gap-1 px-2 py-1.5 bg-white hover:bg-slate-100 text-black border border-black text-xs font-bold transition-colors"
@@ -580,7 +825,7 @@ export default function WeeklyReportHomePage() {
                   className="px-2 py-0.5 border border-black bg-white font-bold text-black"
                 >
                   <option value="ALL">সকল কর্মকর্তা (শাখা সমন্বিত)</option>
-                  {officersData.map((o) => (
+                  {officersList.map((o) => (
                     <option key={o.officerId} value={o.officerId}>
                       {o.officerName} ({o.officerCode})
                     </option>
@@ -659,7 +904,7 @@ export default function WeeklyReportHomePage() {
 
           {activeTab === "loan27" && (
             <WeeklyLoanReportView
-              rows={displayRows}
+              rows={loanDisplayRows}
               orgName={branchInfo.orgName}
               branchName={branchInfo.branchName}
               branchAddress={branchInfo.branchAddress}
@@ -670,15 +915,15 @@ export default function WeeklyReportHomePage() {
               onUpdateHeaderField={handleUpdateHeaderField}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
               managerName={branchInfo.managerName}
-              onUpdateRowField={handleUpdateRowField}
-              onAddRow={handleAddRowFromTable}
-              onDeleteRow={handleDeleteRowFromTable}
+              onUpdateRowField={handleUpdateLoanRowField}
+              onAddRow={handleAddLoanRow}
+              onDeleteRow={handleDeleteLoanRow}
             />
           )}
 
           {activeTab === "savings16" && (
             <WeeklySavingsReportView
-              rows={displayRows}
+              rows={savingsDisplayRows}
               orgName={branchInfo.orgName}
               branchName={branchInfo.branchName}
               branchAddress={branchInfo.branchAddress}
@@ -690,7 +935,9 @@ export default function WeeklyReportHomePage() {
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
               managerName={branchInfo.managerName}
               accountantName={branchInfo.accountantName}
-              onUpdateRowField={handleUpdateRowField}
+              onUpdateRowField={handleUpdateSavingsRowField}
+              onAddRow={handleAddSavingsRow}
+              onDeleteRow={handleDeleteSavingsRow}
             />
           )}
         </div>
@@ -710,7 +957,7 @@ export default function WeeklyReportHomePage() {
         onClose={() => setIsAddOfficerModalOpen(false)}
         branchName={branchInfo.branchName}
         onAddOfficer={handleAddOfficer}
-        existingCount={officersData.length}
+        existingCount={officersList.length}
       />
 
       {/* Officer Detail & Samity Management Modal */}

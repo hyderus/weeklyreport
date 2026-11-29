@@ -38,6 +38,38 @@ export interface WeeklyLoanReportRowData {
   endingSavingsBalance?: number;      // সঞ্চয় স্থিতি
 }
 
+// 16-Column Weekly Savings Report Row Data (সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন)
+export interface WeeklySavingsReportRowData {
+  id: string;
+  samityOrOfficerName: string;        // ২. সমিতির/কর্মীর নাম ও নম্বর
+  samityCode?: string;
+  officerId?: string;
+  officerName?: string;
+  samityCount: number;                // ৩. সমিতি সংখ্যা
+  cumulativeMembers: number;          // ৪. এ পর্যন্ত সদস্য
+  newMembers: number;                 // ৫. যোগদানকারী (নতুন)
+  leavingMembers: number;             // ৬. দল ত্যাগকারী
+  currentMembers: number;             // ৭. বর্তমান সদস্য
+  meetingAttendees: number;           // ৮. সাপ্তাহিক সভায় উপস্থিত
+  partialWithdrawers: number;         // ৯. আংশিক উত্তোলনকারী
+  fullWithdrawers: number;            // ১০. উত্তোলন কারী
+  savingsDefaulters: number;          // ১১. সঞ্চয় খেলাপী
+  activeSavers: number;               // ১২. এ সপ্তাহে সঞ্চয়কারী
+  openingBalance: number;             // ১৩. প্রারম্ভিক স্থিতি
+  savingsCollection: number;          // ১৪. এ সপ্তাহে জমা
+  savingsRefund: number;              // ১৫. উত্তোলন
+  endingSavingsBalance: number;       // ১৬. সপ্তাহ শেষে স্থিতি
+}
+
+export interface SavingsOfficerDataset {
+  officerId: string;
+  officerName: string;
+  officerCode: string;
+  branchName: string;
+  phone?: string;
+  rows: WeeklySavingsReportRowData[];
+}
+
 export interface OfficerSummaryData {
   officerId: string;
   officerName: string;

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { WeeklyLoanReportRowData } from "@/lib/report-engine";
+import { Trash2 } from "lucide-react";
+import { WeeklySavingsReportRowData } from "@/lib/report-engine";
 import { formatReportMoney, toBanglaDigits, toEnglishDigits, BANGLA_MONTHS } from "@/lib/date-utils";
 import { handleGridCellKeyDown } from "@/lib/grid-navigation";
 
@@ -145,7 +146,7 @@ const EditableTextCell: React.FC<{
 };
 
 interface WeeklySavingsReportViewProps {
-  rows: WeeklyLoanReportRowData[];
+  rows: WeeklySavingsReportRowData[];
   orgName?: string;
   branchName?: string;
   branchAddress?: string;
@@ -158,7 +159,9 @@ interface WeeklySavingsReportViewProps {
   monthName?: string;
   weekNumberText?: string;
   onUpdateHeaderField?: (field: string, val: string) => void;
-  onUpdateRowField?: (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => void;
+  onUpdateRowField?: (rowId: string, field: keyof WeeklySavingsReportRowData, val: any) => void;
+  onAddRow?: () => void;
+  onDeleteRow?: (rowId: string) => void;
 }
 
 export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = ({
@@ -176,11 +179,13 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   weekNumberText = "৪র্থ সপ্তাহ",
   onUpdateHeaderField,
   onUpdateRowField,
+  onAddRow,
+  onDeleteRow,
 }) => {
   // Local header edit states
   const [localProjectName, setLocalProjectName] = useState(projectName);
   const [localMonthName, setLocalMonthName] = useState(monthName);
-  const [localDateRange, setLocalDateRange] = useState(weekRangeText || "২২/১১/২০২৬ হতে ২৮/১১/২০২৬");
+  const [localDateRange, setLocalDateRange] = useState(weekRangeText || "২২/১১/২০২৬ হতে ২৬/১১/২০২৬");
   const [localWeekNumber, setLocalWeekNumber] = useState(weekNumberText);
 
   useEffect(() => {
@@ -198,27 +203,29 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   useEffect(() => {
     if (weekNumberText) setLocalWeekNumber(weekNumberText);
   }, [weekNumberText]);
-  // Aggregate sums across all 16 columns
-  const totalSamity = rows.reduce((s, r) => s + (r.samityCount || 1), 0);
-  const totalCumulativeMembers = rows.reduce((s, r) => s + (r.cumulativeBorrowers || 0), 0);
-  const totalNewMembers = rows.reduce((s, r) => s + (r.thisWeekNewBorrowers || 0), 0);
-  const totalLeavingMembers = rows.reduce((s, r) => s + ((r as any).leavingMembers || 0), 0);
-  const totalActiveMembers = rows.reduce((s, r) => s + (r.activeBorrowers || 0), 0);
-  const totalAttendees = rows.reduce((s, r) => s + ((r as any).meetingAttendees || 0), 0);
-  const totalPartialWithdrawers = rows.reduce((s, r) => s + ((r as any).partialWithdrawers || 0), 0);
-  const totalFullWithdrawers = rows.reduce((s, r) => s + ((r as any).fullWithdrawers || 0), 0);
-  const totalSavingsDefaulters = rows.reduce((s, r) => s + ((r as any).savingsDefaulters || 0), 0);
-  const totalActiveSavers = rows.reduce((s, r) => s + ((r as any).activeSavers || 0), 0);
 
-  const totalSavingsDeposit = rows.reduce((s, r) => s + (r.savingsCollection || 0), 0);
-  const totalSavingsRefund = rows.reduce((s, r) => s + (r.savingsRefund || 0), 0);
-  const totalEndingSavings = rows.reduce((s, r) => s + (r.endingSavingsBalance || 0), 0);
+  // Aggregate sums across all 16 columns (dedicated savings data)
+  const totalSamity = rows.reduce((s, r) => s + (r.samityCount || 1), 0);
+  const totalCumulativeMembers = rows.reduce((s, r) => s + (r.cumulativeMembers || 0), 0);
+  const totalNewMembers = rows.reduce((s, r) => s + (r.newMembers || 0), 0);
+  const totalLeavingMembers = rows.reduce((s, r) => s + (r.leavingMembers || 0), 0);
+  const totalActiveMembers = rows.reduce((s, r) => s + (r.currentMembers || 0), 0);
+  const totalAttendees = rows.reduce((s, r) => s + (r.meetingAttendees || 0), 0);
+  const totalPartialWithdrawers = rows.reduce((s, r) => s + (r.partialWithdrawers || 0), 0);
+  const totalFullWithdrawers = rows.reduce((s, r) => s + (r.fullWithdrawers || 0), 0);
+  const totalSavingsDefaulters = rows.reduce((s, r) => s + (r.savingsDefaulters || 0), 0);
+  const totalActiveSavers = rows.reduce((s, r) => s + (r.activeSavers || 0), 0);
+
   const totalOpeningSavings = rows.reduce((s, r) => {
     const end = r.endingSavingsBalance || 0;
     const dep = r.savingsCollection || 0;
     const ref = r.savingsRefund || 0;
-    return s + (end > 0 ? Math.max(0, end - dep + ref) : 0);
+    const open = r.openingBalance !== undefined && r.openingBalance > 0 ? r.openingBalance : (end > 0 ? Math.max(0, end - dep + ref) : 0);
+    return s + open;
   }, 0);
+  const totalSavingsDeposit = rows.reduce((s, r) => s + (r.savingsCollection || 0), 0);
+  const totalSavingsRefund = rows.reduce((s, r) => s + (r.savingsRefund || 0), 0);
+  const totalEndingSavings = rows.reduce((s, r) => s + (r.endingSavingsBalance || 0), 0);
 
   return (
     <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
@@ -386,9 +393,14 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
               <tr>
                 <td colSpan={16} className="border border-black py-8 text-center text-black">
                   <p className="font-bold text-xs text-black">কোনো সঞ্চয় সমিতির তথ্য নেই (খালি শিট)</p>
-                  <p className="text-[10px] text-black mt-0.5">
-                    ঋণ বিবরণী থেকে অথবা এডিটর থেকে সমিতি যোগ করুন।
-                  </p>
+                  {onAddRow && (
+                    <button
+                      onClick={onAddRow}
+                      className="mt-2 no-print inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white hover:bg-neutral-800 rounded text-xs font-semibold transition-all"
+                    >
+                      <span>+ সঞ্চয় সমিতি যোগ করুন</span>
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (
@@ -396,13 +408,24 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                 const deposit = row.savingsCollection || 0;
                 const refund = row.savingsRefund || 0;
                 const ending = row.endingSavingsBalance || 0;
-                const opening = ending > 0 ? Math.max(0, ending - deposit + refund) : 0;
+                const opening = row.openingBalance !== undefined && row.openingBalance > 0
+                  ? row.openingBalance
+                  : (ending > 0 ? Math.max(0, ending - deposit + refund) : 0);
 
                 return (
                   <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 h-7">
                     {/* ১. নং */}
-                    <td className="border border-black px-1 py-1.5 text-center font-medium">
-                      {toBanglaDigits(idx + 1)}
+                    <td className="border border-black px-1 py-1.5 text-center font-medium relative group">
+                      <span>{toBanglaDigits(idx + 1)}</span>
+                      {onDeleteRow && (
+                        <button
+                          onClick={() => onDeleteRow(row.id)}
+                          title="এই সঞ্চয় সারি মুছে ফেলুন"
+                          className="no-print hidden group-hover:inline-block absolute right-0.5 top-0.5 text-red-600 hover:text-red-800 p-0.5"
+                        >
+                          <Trash2 className="w-2.5 h-2.5" />
+                        </button>
+                      )}
                     </td>
 
                     {/* ২. সমিতির/কর্মীর নাম ও নম্বর */}
@@ -421,72 +444,73 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
 
                     {/* ৪. এ পর্যন্ত সদস্য */}
                     <EditableNumberCell
-                      value={row.cumulativeBorrowers || 0}
+                      value={row.cumulativeMembers || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "cumulativeBorrowers", v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "cumulativeMembers", v) : undefined}
                     />
 
                     {/* ৫. যোগদানকারী (নতুন) */}
                     <EditableNumberCell
-                      value={row.thisWeekNewBorrowers || 0}
+                      value={row.newMembers || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "thisWeekNewBorrowers", v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "newMembers", v) : undefined}
                     />
 
                     {/* ৬. দল ত্যাগকারী */}
                     <EditableNumberCell
-                      value={(row as any).leavingMembers || 0}
+                      value={row.leavingMembers || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "leavingMembers" as any, v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "leavingMembers", v) : undefined}
                     />
 
                     {/* ৭. বর্তমান সদস্য */}
                     <EditableNumberCell
-                      value={row.activeBorrowers || 0}
+                      value={row.currentMembers || 0}
                       align="center"
                       isBold
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "activeBorrowers", v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "currentMembers", v) : undefined}
                     />
 
                     {/* ৮. সাপ্তাহিক সভায় উপস্থিত */}
                     <EditableNumberCell
-                      value={(row as any).meetingAttendees || 0}
+                      value={row.meetingAttendees || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "meetingAttendees" as any, v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "meetingAttendees", v) : undefined}
                     />
 
                     {/* ৯. আংশিক উত্তোলনকারী */}
                     <EditableNumberCell
-                      value={(row as any).partialWithdrawers || 0}
+                      value={row.partialWithdrawers || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "partialWithdrawers" as any, v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "partialWithdrawers", v) : undefined}
                     />
 
                     {/* ১০. উত্তোলন কারী */}
                     <EditableNumberCell
-                      value={(row as any).fullWithdrawers || 0}
+                      value={row.fullWithdrawers || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "fullWithdrawers" as any, v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "fullWithdrawers", v) : undefined}
                     />
 
                     {/* ১১. সঞ্চয় খেলাপী */}
                     <EditableNumberCell
-                      value={(row as any).savingsDefaulters || 0}
+                      value={row.savingsDefaulters || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsDefaulters" as any, v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsDefaulters", v) : undefined}
                     />
 
                     {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
                     <EditableNumberCell
-                      value={(row as any).activeSavers || 0}
+                      value={row.activeSavers || 0}
                       align="center"
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "activeSavers" as any, v) : undefined}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "activeSavers", v) : undefined}
                     />
 
                     {/* ১৩. প্রারম্ভিক স্থিতি */}
-                    <td className="border border-black px-1.5 py-1.5 text-right font-medium">
-                      {opening > 0 ? formatReportMoney(opening) : "-"}
-                    </td>
+                    <EditableNumberCell
+                      value={opening}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "openingBalance", v) : undefined}
+                    />
 
                     {/* ১৪. এ সপ্তাহে জমা */}
                     <EditableNumberCell
@@ -565,6 +589,18 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
           )}
         </table>
       </div>
+
+      {/* Row Adder Button */}
+      {onAddRow && (
+        <div className="no-print mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-black/20 pt-2 text-xs">
+          <button
+            onClick={onAddRow}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white hover:bg-neutral-800 rounded font-medium transition-all"
+          >
+            <span>+ নতুন সঞ্চয় সমিতি / সারি যোগ করুন</span>
+          </button>
+        </div>
+      )}
 
       {/* 1:1 Signatures Matching Original Image */}
       <div className="mt-8 pt-4 flex justify-between items-center text-xs text-black px-6">
