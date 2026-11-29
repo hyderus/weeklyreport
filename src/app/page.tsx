@@ -10,7 +10,8 @@ import {
   Trash2,
   Building2,
   Edit2,
-  UserPlus
+  UserPlus,
+  FileDown
 } from "lucide-react";
 
 import { DEFAULT_OFFICERS_DATA, DEFAULT_SAVINGS_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
@@ -21,6 +22,7 @@ import {
   SavingsOfficerDataset 
 } from "@/lib/report-engine";
 import { BANGLA_MONTHS, getAutomaticWeekRange, getMonthWeeks, toBanglaDigits } from "@/lib/date-utils";
+import { exportSavingsReportToExcel, exportLoanReportToExcel } from "@/lib/excel-export";
 import { MultiOfficerConsolidatedView } from "@/components/MultiOfficerConsolidatedView";
 import { WeeklyLoanReportView } from "@/components/WeeklyLoanReportView";
 import { WeeklySavingsReportView } from "@/components/WeeklySavingsReportView";
@@ -368,6 +370,7 @@ export default function WeeklyReportHomePage() {
       // Autocalculate dependent financial values
       const openBal = (targetRow.openingPrincipal || 0) + (targetRow.openingInterest || 0);
       const disThisWeek = (targetRow.disbursedThisWeek || 0);
+      const sCharge = (targetRow.serviceChargeAssessed || 0);
       const dueBal = (targetRow.duePrincipal || 0) + (targetRow.dueInterest || 0);
 
       if (field === "recoveredAdvance" || field === "recoveredArrear" || field === "duePrincipal" || field === "dueInterest") {
@@ -376,8 +379,8 @@ export default function WeeklyReportHomePage() {
 
       const recTotal = (targetRow.recoveredTotal || 0);
 
-      // Ending balance = opening + disbursement - recovery
-      targetRow.endingPrincipal = Math.max(0, openBal + disThisWeek - recTotal);
+      // Ending balance = opening + disbursement + service charge - recovery
+      targetRow.endingPrincipal = Math.max(0, openBal + disThisWeek + sCharge - recTotal);
       targetRow.endingInterest = 0;
 
       // Overdue
@@ -678,6 +681,32 @@ export default function WeeklyReportHomePage() {
     window.print();
   };
 
+  const handleExportToExcel = async () => {
+    try {
+      const headerInfo = {
+        orgName: branchInfo.orgName,
+        branchName: branchInfo.branchName,
+        branchAddress: branchInfo.branchAddress,
+        projectName: headerSettings.projectName,
+        monthName: headerSettings.monthName,
+        dateRange: headerSettings.dateRange || weekRange.dateRangeBangla,
+        weekNumber: headerSettings.weekNumber,
+        officerName: currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined,
+        managerName: branchInfo.managerName,
+        accountantName: branchInfo.accountantName,
+      };
+
+      if (activeTab === "savings16") {
+        await exportSavingsReportToExcel(savingsDisplayRows, headerInfo);
+      } else {
+        await exportLoanReportToExcel(loanDisplayRows, headerInfo);
+      }
+    } catch (e) {
+      console.error("Excel export error:", e);
+      alert("এক্সেল ফাইল তৈরিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] print:bg-white text-black font-normal">
       {/* Top Navbar */}
@@ -743,6 +772,14 @@ export default function WeeklyReportHomePage() {
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             )}
+            <button
+              onClick={handleExportToExcel}
+              className="flex items-center gap-1 px-2.5 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition-colors"
+              title="ফর্মুলাসহ এক্সেল ফাইলে ডাউনলোড করুন"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span>এক্সেল (.xlsx)</span>
+            </button>
             <button
               onClick={handlePrint}
               className="flex items-center gap-1 px-3 py-1.5 bg-black hover:bg-slate-800 text-white text-xs font-bold transition-colors"

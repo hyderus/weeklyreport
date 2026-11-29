@@ -204,12 +204,17 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
     if (weekNumberText) setLocalWeekNumber(weekNumberText);
   }, [weekNumberText]);
 
-  // Aggregate sums across all 16 columns (dedicated savings data)
+  // Aggregate sums across all 16 columns (dedicated savings data with live Excel formula logic)
   const totalSamity = rows.reduce((s, r) => s + (r.samityCount || 1), 0);
   const totalCumulativeMembers = rows.reduce((s, r) => s + (r.cumulativeMembers || 0), 0);
   const totalNewMembers = rows.reduce((s, r) => s + (r.newMembers || 0), 0);
   const totalLeavingMembers = rows.reduce((s, r) => s + (r.leavingMembers || 0), 0);
-  const totalActiveMembers = rows.reduce((s, r) => s + (r.currentMembers || 0), 0);
+  const totalActiveMembers = rows.reduce((s, r) => {
+    const calc = r.currentMembers !== undefined && r.currentMembers > 0
+      ? r.currentMembers
+      : Math.max(0, (r.cumulativeMembers || 0) + (r.newMembers || 0) - (r.leavingMembers || 0));
+    return s + calc;
+  }, 0);
   const totalAttendees = rows.reduce((s, r) => s + (r.meetingAttendees || 0), 0);
   const totalPartialWithdrawers = rows.reduce((s, r) => s + (r.partialWithdrawers || 0), 0);
   const totalFullWithdrawers = rows.reduce((s, r) => s + (r.fullWithdrawers || 0), 0);
@@ -217,15 +222,27 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   const totalActiveSavers = rows.reduce((s, r) => s + (r.activeSavers || 0), 0);
 
   const totalOpeningSavings = rows.reduce((s, r) => {
-    const end = r.endingSavingsBalance || 0;
     const dep = r.savingsCollection || 0;
     const ref = r.savingsRefund || 0;
-    const open = r.openingBalance !== undefined && r.openingBalance > 0 ? r.openingBalance : (end > 0 ? Math.max(0, end - dep + ref) : 0);
+    const end = r.endingSavingsBalance || 0;
+    const open = r.openingBalance !== undefined && r.openingBalance > 0 
+      ? r.openingBalance 
+      : (end > 0 ? Math.max(0, end - dep + ref) : 0);
     return s + open;
   }, 0);
   const totalSavingsDeposit = rows.reduce((s, r) => s + (r.savingsCollection || 0), 0);
   const totalSavingsRefund = rows.reduce((s, r) => s + (r.savingsRefund || 0), 0);
-  const totalEndingSavings = rows.reduce((s, r) => s + (r.endingSavingsBalance || 0), 0);
+  const totalEndingSavings = rows.reduce((s, r) => {
+    const dep = r.savingsCollection || 0;
+    const ref = r.savingsRefund || 0;
+    const open = r.openingBalance !== undefined && r.openingBalance > 0
+      ? r.openingBalance
+      : (r.endingSavingsBalance ? Math.max(0, r.endingSavingsBalance - dep + ref) : 0);
+    const end = r.endingSavingsBalance !== undefined && r.endingSavingsBalance > 0
+      ? r.endingSavingsBalance
+      : Math.max(0, open + dep - ref);
+    return s + end;
+  }, 0);
 
   return (
     <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
@@ -407,10 +424,19 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
               rows.map((row, idx) => {
                 const deposit = row.savingsCollection || 0;
                 const refund = row.savingsRefund || 0;
-                const ending = row.endingSavingsBalance || 0;
                 const opening = row.openingBalance !== undefined && row.openingBalance > 0
                   ? row.openingBalance
-                  : (ending > 0 ? Math.max(0, ending - deposit + refund) : 0);
+                  : (row.endingSavingsBalance ? Math.max(0, row.endingSavingsBalance - deposit + refund) : 0);
+                const ending = row.endingSavingsBalance !== undefined && row.endingSavingsBalance > 0
+                  ? row.endingSavingsBalance
+                  : Math.max(0, opening + deposit - refund);
+
+                const cum = row.cumulativeMembers || 0;
+                const nMember = row.newMembers || 0;
+                const lMember = row.leavingMembers || 0;
+                const currentMemberCalc = row.currentMembers !== undefined && row.currentMembers > 0
+                  ? row.currentMembers
+                  : Math.max(0, cum + nMember - lMember);
 
                 return (
                   <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 h-7">
@@ -463,9 +489,9 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "leavingMembers", v) : undefined}
                     />
 
-                    {/* ৭. বর্তমান সদস্য */}
+                    {/* ৭. বর্তমান সদস্য (FORMULA: এ পর্যন্ত + নতুন - ত্যাগকারী) */}
                     <EditableNumberCell
-                      value={row.currentMembers || 0}
+                      value={currentMemberCalc}
                       align="center"
                       isBold
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "currentMembers", v) : undefined}
