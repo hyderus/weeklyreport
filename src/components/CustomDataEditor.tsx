@@ -38,10 +38,10 @@ export const CustomDataEditor: React.FC<CustomDataEditorProps> = ({
       rows: [
         {
           id: `s-${Date.now()}-1`,
-          samityOrOfficerName: `${newOfficerName.trim()} - সমিতি ১`,
+          samityOrOfficerName: `${toBanglaDigits(newOfficerName.trim())} - সমিতি ১`,
           samityCode: `${code}-01`,
           officerId: id,
-          officerName: newOfficerName.trim(),
+          officerName: toBanglaDigits(newOfficerName.trim()),
           samityCount: 1,
           cumulativeBorrowers: 20,
           activeBorrowers: 18,
@@ -85,7 +85,7 @@ export const CustomDataEditor: React.FC<CustomDataEditorProps> = ({
     const newSamityNum = officer.rows.length + 1;
     const newSamity = {
       id: `s-${Date.now()}-${newSamityNum}`,
-      samityOrOfficerName: `${officer.officerName} - সমিতি ${toBanglaDigits(newSamityNum)}`,
+      samityOrOfficerName: `${toBanglaDigits(officer.officerName)} - সমিতি ${toBanglaDigits(newSamityNum)}`,
       samityCode: `${officer.officerCode || "FO"}-0${newSamityNum}`,
       officerId: officer.officerId,
       officerName: officer.officerName,
@@ -150,7 +150,7 @@ export const CustomDataEditor: React.FC<CustomDataEditorProps> = ({
     const updated = [...officersData];
     const targetRow = { ...updated[officerIndex].rows[rowIndex] };
 
-    (targetRow as any)[field] = val;
+    (targetRow as any)[field] = field === "samityOrOfficerName" ? toBanglaDigits(val) : val;
 
     if (field !== "samityOrOfficerName") {
       const totalDue = (targetRow.duePrincipal || 0) + (targetRow.dueInterest || 0);

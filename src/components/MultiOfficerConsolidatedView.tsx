@@ -200,7 +200,7 @@ export const MultiOfficerConsolidatedView: React.FC<MultiOfficerConsolidatedProp
                         {toBanglaDigits(idx + 1)}
                       </td>
                       <td className="py-1.5 px-2 border-r border-black font-semibold truncate text-left" title={officer.officerName}>
-                        <div>{officer.officerName}</div>
+                        <div>{toBanglaDigits(officer.officerName)}</div>
                         <div className="text-[9px] text-black font-normal">{officer.officerCode || "FO"}</div>
                       </td>
                       <td className="py-1.5 px-1 text-center border-r border-black">

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { UserPlus, X, Check } from "lucide-react";
 import { OfficerDataset } from "@/lib/sample-data";
+import { toBanglaDigits } from "@/lib/date-utils";
 
 interface AddOfficerModalProps {
   isOpen: boolean;
@@ -31,14 +32,15 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
     if (!officerName.trim()) return;
 
     const id = `fo-${Date.now()}`;
+    const cleanOfficerName = toBanglaDigits(officerName.trim());
     const code = officerCode.trim() || `FO-${existingCount + 101}`;
-    const samityTitle = initialSamityName.trim() || `${officerName.trim()} - সমিতি ১`;
+    const samityTitle = initialSamityName.trim() ? toBanglaDigits(initialSamityName.trim()) : `${cleanOfficerName} - সমিতি ১`;
 
     const newOfficer: OfficerDataset = {
       officerId: id,
-      officerName: officerName.trim(),
+      officerName: cleanOfficerName,
       officerCode: code,
-      branchName: branchName || "প্রধান শাখা",
+      branchName: toBanglaDigits(branchName) || "প্রধান শাখা",
       phone: phone.trim() || "০১৭xxxxxxxx",
       rows: [
         {
@@ -46,7 +48,7 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
           samityOrOfficerName: samityTitle,
           samityCode: `${code}-01`,
           officerId: id,
-          officerName: officerName.trim(),
+          officerName: cleanOfficerName,
           samityCount: 1,
           cumulativeBorrowers: 0,
           activeBorrowers: 0,

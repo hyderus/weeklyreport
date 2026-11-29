@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { WeeklyLoanReportRowData } from "@/lib/report-engine";
 import { formatReportMoney, toBanglaDigits, toEnglishDigits } from "@/lib/date-utils";
 import { Plus, Trash2 } from "lucide-react";
@@ -28,10 +28,16 @@ const EditableNumberCell: React.FC<{
   isBold?: boolean;
 }> = ({ value, onChange, className = "", align = "right", isBold = false }) => {
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(value > 0 ? toBanglaDigits(value) : "");
+
+  useEffect(() => {
+    if (!editing) {
+      setText(value > 0 ? toBanglaDigits(value) : "");
+    }
+  }, [value, editing]);
 
   const handleFocus = () => {
-    setText(value === 0 ? "" : value.toString());
+    setText(value > 0 ? toBanglaDigits(value) : "");
     setEditing(true);
   };
 
@@ -46,7 +52,7 @@ const EditableNumberCell: React.FC<{
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setText(e.target.value);
+    setText(toBanglaDigits(e.target.value));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -55,13 +61,15 @@ const EditableNumberCell: React.FC<{
     }
   };
 
+  const displayBangla = value > 0 ? (align === "center" ? toBanglaDigits(value) : formatReportMoney(value)) : "-";
+
   return (
     <td className={`border border-black px-0.5 py-1.5 text-${align} ${isBold ? "font-bold" : ""} ${className}`}>
       {onChange ? (
         <>
           <input
             type="text"
-            value={editing ? text : (value > 0 ? toBanglaDigits(value) : "")}
+            value={editing ? text : (value > 0 ? (align === "center" ? toBanglaDigits(value) : formatReportMoney(value)) : "")}
             onFocus={handleFocus}
             onBlur={handleBlur}
             onChange={handleChange}
@@ -69,10 +77,10 @@ const EditableNumberCell: React.FC<{
             placeholder="-"
             className={`w-full text-${align} bg-transparent border-0 outline-none p-0 text-black placeholder:text-black/30 hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden`}
           />
-          <span className="hidden print:inline">{value > 0 ? formatReportMoney(value) : "-"}</span>
+          <span className="hidden print:inline">{displayBangla}</span>
         </>
       ) : (
-        <span>{value > 0 ? formatReportMoney(value) : "-"}</span>
+        <span>{displayBangla}</span>
       )}
     </td>
   );
@@ -86,39 +94,48 @@ const EditableTextCell: React.FC<{
   title?: string;
 }> = ({ value, onChange, className = "", title = "" }) => {
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(value);
+  const [text, setText] = useState(toBanglaDigits(value));
+
+  useEffect(() => {
+    if (!editing) {
+      setText(toBanglaDigits(value));
+    }
+  }, [value, editing]);
 
   const handleFocus = () => {
-    setText(value);
+    setText(toBanglaDigits(value));
     setEditing(true);
   };
 
   const handleBlur = () => {
     setEditing(false);
-    if (onChange && text !== value) {
-      onChange(text);
+    const converted = toBanglaDigits(text);
+    if (onChange && converted !== value) {
+      onChange(converted);
     }
   };
 
+  const displayVal = toBanglaDigits(value);
+
   return (
-    <td className={`border border-black px-1 py-1.5 font-medium text-left ${className}`} title={title}>
+    <td className={`border border-black px-1 py-1.5 font-medium text-left ${className}`} title={displayVal}>
       {onChange ? (
         <>
           <input
             type="text"
-            value={editing ? text : value}
+            value={editing ? text : displayVal}
             onFocus={handleFocus}
             onBlur={handleBlur}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => setText(toBanglaDigits(e.target.value))}
             onKeyDown={(e) => {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
             }}
             className="w-full text-left bg-transparent border-0 outline-none p-0 text-black hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden truncate"
           />
-          <span className="hidden print:inline">{value}</span>
+          <span className="hidden print:inline">{displayVal}</span>
         </>
       ) : (
-        <span className="truncate">{value}</span>
+        <span className="truncate">{displayVal}</span>
       )}
     </td>
   );
@@ -177,17 +194,17 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
       {/* Header */}
       <div className="text-center mb-2 pb-2">
         {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
-        <div className="text-xs font-semibold text-black mt-0.5">{branchName}</div>
-        {branchAddress && <div className="text-[11px] text-black mt-0.5">{branchAddress}</div>}
+        <div className="text-xs font-semibold text-black mt-0.5">{toBanglaDigits(branchName)}</div>
+        {branchAddress && <div className="text-[11px] text-black mt-0.5">{toBanglaDigits(branchAddress)}</div>}
         {weekRangeText && (
           <div className="text-[11px] text-black mt-0.5">
-            সময়কাল: <strong>{weekRangeText}</strong>
+            সময়কাল: <strong>{toBanglaDigits(weekRangeText)}</strong>
           </div>
         )}
-        <h2 className="text-sm font-bold text-black mt-1.5">{reportTitle}</h2>
+        <h2 className="text-sm font-bold text-black mt-1.5">{toBanglaDigits(reportTitle)}</h2>
         {fieldOfficerName && !fieldOfficerName.includes("সকল মাঠ কর্মকর্তা") && (
           <div className="text-[11px] text-black mt-0.5">
-            <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
+            <span>দায়িত্বপ্রাপ্ত: <strong>{toBanglaDigits(fieldOfficerName)}</strong></span>
           </div>
         )}
       </div>

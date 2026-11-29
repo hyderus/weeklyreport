@@ -15,7 +15,7 @@ import {
 
 import { DEFAULT_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
 import { consolidateOfficersWeeklyReport, WeeklyLoanReportRowData } from "@/lib/report-engine";
-import { BANGLA_MONTHS, getAutomaticWeekRange } from "@/lib/date-utils";
+import { BANGLA_MONTHS, getAutomaticWeekRange, toBanglaDigits } from "@/lib/date-utils";
 import { MultiOfficerConsolidatedView } from "@/components/MultiOfficerConsolidatedView";
 import { WeeklyLoanReportView } from "@/components/WeeklyLoanReportView";
 import { WeeklySavingsReportView } from "@/components/WeeklySavingsReportView";
@@ -49,13 +49,18 @@ export default function WeeklyReportHomePage() {
       if (savedOfficers) {
         const parsed = JSON.parse(savedOfficers);
         if (Array.isArray(parsed)) {
-          // Sanitize any mock data with openingPrincipal 300000 & openingInterest 38100
+          // Sanitize any mock data and convert all English numbers in names to Bangla
           const sanitized = parsed.map((officer: OfficerDataset) => ({
             ...officer,
+            officerName: toBanglaDigits(officer.officerName),
             rows: officer.rows.map((r) => {
+              const baseRow = {
+                ...r,
+                samityOrOfficerName: toBanglaDigits(r.samityOrOfficerName),
+              };
               if (r.openingPrincipal === 300000 && r.openingInterest === 38100) {
                 return {
-                  ...r,
+                  ...baseRow,
                   cumulativeBorrowers: 0,
                   activeBorrowers: 0,
                   thisWeekNewBorrowers: 0,
@@ -85,7 +90,7 @@ export default function WeeklyReportHomePage() {
                   endingSavingsBalance: 0,
                 };
               }
-              return r;
+              return baseRow;
             }),
           }));
           setOfficersData(sanitized);
@@ -112,9 +117,17 @@ export default function WeeklyReportHomePage() {
   }, []);
 
   const handleUpdateOfficersData = (newData: OfficerDataset[]) => {
-    setOfficersData(newData);
+    const sanitized = newData.map((o) => ({
+      ...o,
+      officerName: toBanglaDigits(o.officerName),
+      rows: o.rows.map((r) => ({
+        ...r,
+        samityOrOfficerName: toBanglaDigits(r.samityOrOfficerName),
+      })),
+    }));
+    setOfficersData(sanitized);
     try {
-      localStorage.setItem("mfi_weekly_officers_data", JSON.stringify(newData));
+      localStorage.setItem("mfi_weekly_officers_data", JSON.stringify(sanitized));
     } catch (e) {
       console.error(e);
     }
@@ -205,7 +218,7 @@ export default function WeeklyReportHomePage() {
 
       const updatedRows = [...officer.rows];
       const targetRow = { ...updatedRows[rowIndex] };
-      (targetRow as any)[field] = val;
+      (targetRow as any)[field] = field === "samityOrOfficerName" ? toBanglaDigits(val) : val;
 
       // Autocalculate dependent financial values
       const openBal = (targetRow.openingPrincipal || 0) + (targetRow.openingInterest || 0);
@@ -267,7 +280,7 @@ export default function WeeklyReportHomePage() {
       const samityNum = targetOfficer.rows.length + 1;
       const newRow: WeeklyLoanReportRowData = {
         id: `s-${Date.now()}-${samityNum}`,
-        samityOrOfficerName: `সমিতি ${samityNum}`,
+        samityOrOfficerName: `সমিতি ${toBanglaDigits(samityNum)}`,
         samityCode: `${targetOfficer.officerCode || "FO"}-0${samityNum}`,
         officerId: targetOfficer.officerId,
         officerName: targetOfficer.officerName,

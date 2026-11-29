@@ -32,17 +32,17 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
     <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
       <div className="text-center mb-3 pb-2">
         {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
-        <div className="text-xs font-semibold text-black mt-0.5">{branchName}</div>
-        {branchAddress && <div className="text-[11px] text-black mt-0.5">{branchAddress}</div>}
+        <div className="text-xs font-semibold text-black mt-0.5">{toBanglaDigits(branchName)}</div>
+        {branchAddress && <div className="text-[11px] text-black mt-0.5">{toBanglaDigits(branchAddress)}</div>}
         {weekRangeText && (
           <div className="text-[11px] text-black mt-0.5">
-            সময়কাল: <strong>{weekRangeText}</strong>
+            সময়কাল: <strong>{toBanglaDigits(weekRangeText)}</strong>
           </div>
         )}
         <h2 className="text-sm font-bold text-black mt-1.5">সাপ্তাহিক সঞ্চয় স্থিতি, আদায় ও ফেরত বিবরণী</h2>
         {fieldOfficerName && !fieldOfficerName.includes("সকল মাঠ কর্মকর্তা") && (
           <div className="text-[11px] text-black mt-0.5">
-            <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
+            <span>দায়িত্বপ্রাপ্ত: <strong>{toBanglaDigits(fieldOfficerName)}</strong></span>
           </div>
         )}
       </div>
@@ -91,8 +91,8 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                     <td className="border border-black px-2 py-1.5 text-center font-medium">
                       {toBanglaDigits(idx + 1)}
                     </td>
-                    <td className="border border-black px-3 py-1.5 font-medium truncate text-left" title={row.samityOrOfficerName}>
-                      {row.samityOrOfficerName}
+                    <td className="border border-black px-3 py-1.5 font-medium truncate text-left" title={toBanglaDigits(row.samityOrOfficerName)}>
+                      {toBanglaDigits(row.samityOrOfficerName)}
                     </td>
                     <td className="border border-black px-2 py-1.5 text-center">
                       {toBanglaDigits(Math.round(row.activeBorrowers * 1.2 || 30))}

@@ -26,7 +26,9 @@ export const OfficerDetailModal: React.FC<OfficerDetailModalProps> = ({
   const [newSamityName, setNewSamityName] = useState("");
 
   const handleAddSamity = () => {
-    const sName = newSamityName.trim() || `${currentOfficer.officerName} - সমিতি ${toBanglaDigits(currentOfficer.rows.length + 1)}`;
+    const sName = newSamityName.trim()
+      ? toBanglaDigits(newSamityName.trim())
+      : `${toBanglaDigits(currentOfficer.officerName)} - সমিতি ${toBanglaDigits(currentOfficer.rows.length + 1)}`;
     const newSamityNum = currentOfficer.rows.length + 1;
     const newSamity = {
       id: `s-${Date.now()}-${newSamityNum}`,
@@ -92,7 +94,7 @@ export const OfficerDetailModal: React.FC<OfficerDetailModalProps> = ({
     const updatedRows = [...currentOfficer.rows];
     const targetRow = { ...updatedRows[rowIndex] };
 
-    (targetRow as any)[field] = val;
+    (targetRow as any)[field] = field === "samityOrOfficerName" ? toBanglaDigits(val) : val;
 
     if (field !== "samityOrOfficerName") {
       const totalDue = (targetRow.duePrincipal || 0) + (targetRow.dueInterest || 0);
