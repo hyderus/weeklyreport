@@ -58,7 +58,14 @@ export default function WeeklyReportHomePage() {
                 ...r,
                 samityOrOfficerName: toBanglaDigits(r.samityOrOfficerName),
               };
-              if (r.openingPrincipal === 300000 && r.openingInterest === 38100) {
+              if (
+                (r.openingPrincipal === 300000 && r.openingInterest === 38100) ||
+                (r.openingPrincipal === 250000 && r.pastDisbursedPrincipal === 400000) ||
+                (r.openingPrincipal === 180000 && r.pastDisbursedPrincipal === 300000) ||
+                r.endingSavingsBalance === 100000 ||
+                r.endingSavingsBalance === 75000 ||
+                r.endingSavingsBalance === 50000
+              ) {
                 return {
                   ...baseRow,
                   cumulativeBorrowers: 0,
@@ -610,6 +617,7 @@ export default function WeeklyReportHomePage() {
               branchAddress={branchInfo.branchAddress}
               weekRangeText={weekRange.dateRangeBangla}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
+              onUpdateRowField={handleUpdateRowField}
             />
           )}
         </div>

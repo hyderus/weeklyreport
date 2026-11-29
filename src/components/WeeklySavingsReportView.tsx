@@ -1,8 +1,78 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { WeeklyLoanReportRowData } from "@/lib/report-engine";
-import { formatReportMoney, toBanglaDigits } from "@/lib/date-utils";
+import { formatReportMoney, toBanglaDigits, toEnglishDigits } from "@/lib/date-utils";
+
+// Inline Editable Number Cell Component
+const EditableNumberCell: React.FC<{
+  value: number;
+  onChange?: (val: number) => void;
+  align?: "left" | "center" | "right";
+  isBold?: boolean;
+  prefix?: string;
+  className?: string;
+}> = ({ value, onChange, align = "right", isBold = false, prefix = "", className = "" }) => {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(value > 0 ? toBanglaDigits(value) : "");
+
+  useEffect(() => {
+    if (!editing) {
+      setText(value > 0 ? toBanglaDigits(value) : "");
+    }
+  }, [value, editing]);
+
+  const handleFocus = () => {
+    setText(value > 0 ? toBanglaDigits(value) : "");
+    setEditing(true);
+  };
+
+  const handleBlur = () => {
+    setEditing(false);
+    if (!onChange) return;
+    const clean = toEnglishDigits(text).replace(/[^0-9]/g, "");
+    const num = clean ? parseInt(clean, 10) : 0;
+    if (num !== value) {
+      onChange(num);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setText(toBanglaDigits(e.target.value));
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      (e.target as HTMLInputElement).blur();
+    }
+  };
+
+  const displayBangla = value > 0 
+    ? (align === "center" ? toBanglaDigits(value) : `${prefix}${formatReportMoney(value)}`) 
+    : "-";
+
+  return (
+    <td className={`border border-black px-2 py-1.5 text-${align} ${isBold ? "font-bold" : ""} ${className}`}>
+      {onChange ? (
+        <>
+          <input
+            type="text"
+            value={editing ? text : (value > 0 ? (align === "center" ? toBanglaDigits(value) : `${prefix}${formatReportMoney(value)}`) : "")}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            placeholder="-"
+            className={`w-full text-${align} bg-transparent border-0 outline-none p-0 text-black placeholder:text-black/30 hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden`}
+          />
+          <span className="hidden print:inline">{displayBangla}</span>
+        </>
+      ) : (
+        <span>{displayBangla}</span>
+      )}
+    </td>
+  );
+};
 
 interface WeeklySavingsReportViewProps {
   rows: WeeklyLoanReportRowData[];
@@ -11,6 +81,7 @@ interface WeeklySavingsReportViewProps {
   branchAddress?: string;
   weekRangeText?: string;
   fieldOfficerName?: string;
+  onUpdateRowField?: (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => void;
 }
 
 export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = ({
@@ -20,13 +91,19 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   branchAddress,
   weekRangeText = "",
   fieldOfficerName = "",
+  onUpdateRowField,
 }) => {
   const totalSamity = rows.length;
-  const totalMembers = rows.reduce((s, r) => s + (r.activeBorrowers * 1.2 || 30), 0);
-  const totalOpeningSavings = rows.reduce((s, r) => s + ((r.endingSavingsBalance || 100000) - (r.savingsCollection || 0) + (r.savingsRefund || 0)), 0);
+  const totalMembers = rows.reduce((s, r) => s + (r.activeBorrowers || 0), 0);
   const totalSavingsDeposit = rows.reduce((s, r) => s + (r.savingsCollection || 0), 0);
   const totalSavingsRefund = rows.reduce((s, r) => s + (r.savingsRefund || 0), 0);
-  const totalEndingSavings = rows.reduce((s, r) => s + (r.endingSavingsBalance || 100000), 0);
+  const totalEndingSavings = rows.reduce((s, r) => s + (r.endingSavingsBalance || 0), 0);
+  const totalOpeningSavings = rows.reduce((s, r) => {
+    const end = r.endingSavingsBalance || 0;
+    const dep = r.savingsCollection || 0;
+    const ref = r.savingsRefund || 0;
+    return s + (end > 0 ? Math.max(0, end - dep + ref) : 0);
+  }, 0);
 
   return (
     <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
@@ -81,34 +158,53 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
               </tr>
             ) : (
               rows.map((row, idx) => {
-                const opening = (row.endingSavingsBalance || 100000) - (row.savingsCollection || 0) + (row.savingsRefund || 0);
                 const deposit = row.savingsCollection || 0;
                 const refund = row.savingsRefund || 0;
-                const ending = row.endingSavingsBalance || (opening + deposit - refund);
+                const ending = row.endingSavingsBalance || 0;
+                const opening = ending > 0 ? Math.max(0, ending - deposit + refund) : 0;
 
                 return (
-                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-slate-50 h-8">
+                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 h-8">
                     <td className="border border-black px-2 py-1.5 text-center font-medium">
                       {toBanglaDigits(idx + 1)}
                     </td>
                     <td className="border border-black px-3 py-1.5 font-medium truncate text-left" title={toBanglaDigits(row.samityOrOfficerName)}>
                       {toBanglaDigits(row.samityOrOfficerName)}
                     </td>
-                    <td className="border border-black px-2 py-1.5 text-center">
-                      {toBanglaDigits(Math.round(row.activeBorrowers * 1.2 || 30))}
-                    </td>
+                    
+                    {/* সদস্য সংখ্যা */}
+                    <EditableNumberCell
+                      value={row.activeBorrowers || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "activeBorrowers", v) : undefined}
+                    />
+
+                    {/* প্রারম্ভিক সঞ্চয় */}
                     <td className="border border-black px-3 py-1.5 text-right font-medium">
-                      {formatReportMoney(opening)}
+                      {opening > 0 ? formatReportMoney(opening) : "-"}
                     </td>
-                    <td className="border border-black px-3 py-1.5 text-right font-semibold">
-                      +{formatReportMoney(deposit)}
-                    </td>
-                    <td className="border border-black px-3 py-1.5 text-right font-medium">
-                      {refund > 0 ? `-${formatReportMoney(refund)}` : "-"}
-                    </td>
-                    <td className="border border-black px-3 py-1.5 text-right font-bold">
-                      {formatReportMoney(ending)}
-                    </td>
+
+                    {/* চলতি আদায় */}
+                    <EditableNumberCell
+                      value={deposit}
+                      prefix="+"
+                      isBold
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsCollection", v) : undefined}
+                    />
+
+                    {/* চলতি ফেরত */}
+                    <EditableNumberCell
+                      value={refund}
+                      prefix="-"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsRefund", v) : undefined}
+                    />
+
+                    {/* সমাপনী সঞ্চয় */}
+                    <EditableNumberCell
+                      value={ending}
+                      isBold
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "endingSavingsBalance", v) : undefined}
+                    />
                   </tr>
                 );
               })
@@ -121,16 +217,16 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                   সর্বমোট
                 </td>
                 <td className="border border-black px-2 py-1.5 text-center">
-                  {toBanglaDigits(Math.round(totalMembers))}
+                  {totalMembers > 0 ? toBanglaDigits(Math.round(totalMembers)) : "০"}
                 </td>
                 <td className="border border-black px-3 py-1.5 text-right">
                   {formatReportMoney(totalOpeningSavings)}
                 </td>
                 <td className="border border-black px-3 py-1.5 text-right font-bold">
-                  +{formatReportMoney(totalSavingsDeposit)}
+                  {totalSavingsDeposit > 0 ? `+${formatReportMoney(totalSavingsDeposit)}` : "০"}
                 </td>
                 <td className="border border-black px-3 py-1.5 text-right">
-                  -{formatReportMoney(totalSavingsRefund)}
+                  {totalSavingsRefund > 0 ? `-${formatReportMoney(totalSavingsRefund)}` : "০"}
                 </td>
                 <td className="border border-black px-3 py-1.5 text-right font-bold">
                   {formatReportMoney(totalEndingSavings)}
