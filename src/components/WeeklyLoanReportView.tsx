@@ -330,7 +330,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
       <div className="mt-6 pt-4 border-t border-black grid grid-cols-3 gap-4 text-center text-xs text-black">
         <div>
           <div className="border-t border-black w-36 mx-auto pt-1 font-bold">
-            মাঠ কর্মকর্তার স্বাক্ষর
+            প্রতিবেদন প্রস্তুতকারী
           </div>
         </div>
         <div>
