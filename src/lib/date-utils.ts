@@ -1,8 +1,8 @@
 // Date utilities and Bangla formatting for Weekly Reports
 
 export const BANGLA_MONTHS = [
-  "জানুয়ারি",
-  "ফেব্রুয়ারি",
+  "জানুয়ারি",
+  "ফেব্রুয়ারি",
   "মার্চ",
   "এপ্রিল",
   "মে",
@@ -41,10 +41,18 @@ export const ENGLISH_DIGITS: { [key: string]: string } = {
   "৯": "9",
 };
 
+export function normalizeBanglaText(str: string): string {
+  if (!str) return "";
+  return str
+    .replace(/\u09af\u09bc/g, "\u09df") // য + ় -> য় (Canonical Precomposed Ya)
+    .replace(/\u09a1\u09bc/g, "\u09dc") // ড + ় -> ড়
+    .replace(/\u09a2\u09bc/g, "\u09dd"); // ঢ + ় -> ঢ়
+}
+
 export function toBanglaDigits(input: string | number | null | undefined): string {
   if (input === null || input === undefined) return "";
   const str = input.toString();
-  return str.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[digit] || digit);
+  return normalizeBanglaText(str.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[digit] || digit));
 }
 
 export function toEnglishDigits(input: string | number | null | undefined): string {

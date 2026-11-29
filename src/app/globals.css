@@ -1,4 +1,14 @@
+@import url('https://fonts.maateen.me/kalpurush/font.css');
 @import url('https://fonts.maateen.me/nikosh/font.css');
+
+@font-face {
+  font-family: 'Kalpurush';
+  src: local('Kalpurush'),
+       url('/fonts/kalpurush.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face {
   font-family: 'NikoshBAN';
@@ -20,13 +30,13 @@
 }
 
 *, *::before, *::after {
-  font-family: 'NikoshBAN', 'Nikosh', 'SolaimanLipi', sans-serif !important;
+  font-family: 'Kalpurush', 'NikoshBAN', 'Nikosh', 'SolaimanLipi', sans-serif !important;
 }
 
 body {
   color: #000000 !important;
   background-color: #FAF7F2 !important;
-  font-family: 'NikoshBAN', 'Nikosh', 'SolaimanLipi', sans-serif !important;
+  font-family: 'Kalpurush', 'NikoshBAN', 'Nikosh', 'SolaimanLipi', sans-serif !important;
   margin: 0;
   padding: 0;
 }

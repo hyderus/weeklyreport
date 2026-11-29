@@ -25,7 +25,7 @@ export async function exportSavingsReportToExcel(
   wb.creator = header.orgName;
   wb.created = new Date();
 
-  const ws = wb.addWorksheet("সঞ্চয় প্রতিবেদন", {
+  const ws = wb.addWorksheet("সঞ্চয় প্রতিবেদন", {
     pageSetup: { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
   });
 
@@ -41,8 +41,8 @@ export async function exportSavingsReportToExcel(
     { key: "col8", width: 11 },  // ৮. সাপ্তাহিক সভায় উপস্থিত
     { key: "col9", width: 11 },  // ৯. আংশিক উত্তোলনকারী
     { key: "col10", width: 10 }, // ১০. উত্তোলন কারী
-    { key: "col11", width: 9 },  // ১১. সঞ্চয় খেলাপী
-    { key: "col12", width: 11 }, // ১২. এ সপ্তাহে সঞ্চয়কারী
+    { key: "col11", width: 9 },  // ১১. সঞ্চয় খেলাপী
+    { key: "col12", width: 11 }, // ১২. এ সপ্তাহে সঞ্চয়কারী
     { key: "col13", width: 14 }, // ১৩. প্রারম্ভিক স্থিতি
     { key: "col14", width: 14 }, // ১৪. এ সপ্তাহে জমা
     { key: "col15", width: 12 }, // ১৫. উত্তোলন
@@ -64,7 +64,7 @@ export async function exportSavingsReportToExcel(
 
   ws.mergeCells("A3:P3");
   const repTitle = ws.getCell("A3");
-  repTitle.value = "সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন";
+  repTitle.value = "সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন";
   repTitle.font = { name: "Kalpurush", size: 12, bold: true };
   repTitle.alignment = { horizontal: "center", vertical: "middle" };
 
@@ -97,8 +97,8 @@ export async function exportSavingsReportToExcel(
     "সাপ্তাহিক সভায় উপস্থিত",
     "আংশিক উত্তোলনকারী",
     "উত্তোলন কারী",
-    "সঞ্চয় খেলাপী",
-    "এ সপ্তাহে সঞ্চয়কারী",
+    "সঞ্চয় খেলাপী",
+    "এ সপ্তাহে সঞ্চয়কারী",
     "প্রারম্ভিক স্থিতি",
     "এ সপ্তাহে জমা",
     "উত্তোলন",
@@ -176,11 +176,11 @@ export async function exportSavingsReportToExcel(
     row.getCell(10).value = r.fullWithdrawers || 0;
     row.getCell(10).alignment = { horizontal: "center" };
 
-    // Col 11: সঞ্চয় খেলাপী
+    // Col 11: সঞ্চয় খেলাপী
     row.getCell(11).value = r.savingsDefaulters || 0;
     row.getCell(11).alignment = { horizontal: "center" };
 
-    // Col 12: এ সপ্তাহে সঞ্চয়কারী
+    // Col 12: এ সপ্তাহে সঞ্চয়কারী
     row.getCell(12).value = r.activeSavers || 0;
     row.getCell(12).alignment = { horizontal: "center" };
 
@@ -271,11 +271,11 @@ export async function exportSavingsReportToExcel(
   totRow.getCell(10).value = { formula: `SUM(J${startR}:J${endR})` };
   totRow.getCell(10).alignment = { horizontal: "center" };
 
-  // Col K (সঞ্চয় খেলাপী SUM)
+  // Col K (সঞ্চয় খেলাপী SUM)
   totRow.getCell(11).value = { formula: `SUM(K${startR}:K${endR})` };
   totRow.getCell(11).alignment = { horizontal: "center" };
 
-  // Col L (সঞ্চয়কারী SUM)
+  // Col L (সঞ্চয়কারী SUM)
   totRow.getCell(12).value = { formula: `SUM(L${startR}:L${endR})` };
   totRow.getCell(12).alignment = { horizontal: "center" };
 
@@ -334,7 +334,7 @@ export async function exportSavingsReportToExcel(
   // Generate and download
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-  saveAs(blob, `সাপ্তাহিক_সঞ্চয়_প্রতিবেদন_${header.monthName}_${header.weekNumber}.xlsx`);
+  saveAs(blob, `সাপ্তাহিক_সঞ্চয়_প্রতিবেদন_${header.monthName}_${header.weekNumber}.xlsx`);
 }
 
 // 2. Export Weekly Loan Report (24 Columns) with Real Excel Cell Formulas

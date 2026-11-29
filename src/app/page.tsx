@@ -285,7 +285,7 @@ export default function WeeklyReportHomePage() {
 
   const handlePurgeAllData = () => {
     if (activeTab === "savings16") {
-      if (confirm("আপনি কি নিশ্চিত সঞ্চয় প্রতিবেদনের সমস্ত তথ্য মুছে ফেলতে চান?")) {
+      if (confirm("আপনি কি নিশ্চিত সঞ্চয় প্রতিবেদনের সমস্ত তথ্য মুছে ফেলতে চান?")) {
         handleUpdateSavingsOfficersData([]);
         setSelectedOfficerId("ALL");
       }
@@ -306,7 +306,7 @@ export default function WeeklyReportHomePage() {
   // Zero-out numbers across samities for the active report
   const handleZeroOutAllData = () => {
     if (activeTab === "savings16") {
-      if (confirm("আপনি কি নিশ্চিত সঞ্চয় প্রতিবেদনের সমস্ত হিসাবের সংখ্যা শূন্য (০) করতে চান?")) {
+      if (confirm("আপনি কি নিশ্চিত সঞ্চয় প্রতিবেদনের সমস্ত হিসাবের সংখ্যা শূন্য (০) করতে চান?")) {
         const updated = savingsOfficersData.map((o) => ({
           ...o,
           rows: o.rows.map((r) => ({
@@ -929,7 +929,7 @@ export default function WeeklyReportHomePage() {
             }`}
           >
             <PiggyBank className="w-3.5 h-3.5" />
-            <span>সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন (১৬ কলাম)</span>
+            <span>সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন (১৬ কলাম)</span>
           </button>
         </div>
 

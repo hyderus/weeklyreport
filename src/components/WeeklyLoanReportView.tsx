@@ -301,7 +301,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
             <option value="ঋণ হিসাব" />
             <option value="জাগরণ (সাধারণ ঋণ)" />
             <option value="অগ্রসর (ক্ষুদ্র উদ্যোগ ঋণ)" />
-            <option value="বুনিয়াদ (দরিদ্র ঋণ)" />
+            <option value="বুনিয়াদ (দরিদ্র ঋণ)" />
             <option value="সূফলা (কৃষি ঋণ)" />
             <option value="আবাসন ঋণ" />
             <option value="সহায়ক ঋণ" />
@@ -332,14 +332,14 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                 <option key={m} value={m} />
               ))}
               <option value="কার্তিক" />
-              <option value="অগ্রহায়ণ" />
+              <option value="অগ্রহায়ণ" />
               <option value="পৌষ" />
               <option value="মাঘ" />
               <option value="ফাল্গুন" />
               <option value="চৈত্র" />
               <option value="বৈশাখ" />
               <option value="জ্যৈষ্ঠ" />
-              <option value="আষাঢ়" />
+              <option value="আষাঢ়" />
               <option value="শ্রাবণ" />
               <option value="ভাদ্র" />
               <option value="আশ্বিন" />
@@ -413,18 +413,18 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
             <col style={{ width: "2.6%" }} />  {/* ৬. এ সপ্তাহে - ঋণ গ্রহীতা */}
             <col style={{ width: "2.6%" }} />  {/* ৭. এ সপ্তাহে - মোট খেলাপী সংখ্যা */}
             <col style={{ width: "5.5%" }} />  {/* ৮. গত সপ্তাহ পর্যন্ত বিতরণ */}
-            <col style={{ width: "2.6%" }} />  {/* ৯. সপ্তাহের শুরুতে বকেয়া - ঋণী সংখ্যা */}
-            <col style={{ width: "5.4%" }} />  {/* ১০. সপ্তাহের শুরুতে বকেয়া - টাকার পরিমাণ */}
+            <col style={{ width: "2.6%" }} />  {/* ৯. সপ্তাহের শুরুতে বকেয়া - ঋণী সংখ্যা */}
+            <col style={{ width: "5.4%" }} />  {/* ১০. সপ্তাহের শুরুতে বকেয়া - টাকার পরিমাণ */}
             <col style={{ width: "6.2%" }} />  {/* ১১. প্রারম্ভিক স্থিতি */}
             <col style={{ width: "5.5%" }} />  {/* ১২. এ সপ্তাহে পাওনা */}
-            <col style={{ width: "3.2%" }} />  {/* ১৩. এ সপ্তাহে আদায় - অগ্রীম */}
-            <col style={{ width: "4.5%" }} />  {/* ১৪. এ সপ্তাহে আদায় - বকেয়া আদায় */}
-            <col style={{ width: "5.6%" }} />  {/* ১৫. এ সপ্তাহে আদায় - মোট আদায় */}
+            <col style={{ width: "3.2%" }} />  {/* ১৩. এ সপ্তাহে আদায় - অগ্রীম */}
+            <col style={{ width: "4.5%" }} />  {/* ১৪. এ সপ্তাহে আদায় - বকেয়া আদায় */}
+            <col style={{ width: "5.6%" }} />  {/* ১৫. এ সপ্তাহে আদায় - মোট আদায় */}
             <col style={{ width: "5.5%" }} />  {/* ১৬. এ সপ্তাহে বিতরণ */}
             <col style={{ width: "4.0%" }} />  {/* ১৭. সার্ভিস চার্জ ধার্য্য */}
             <col style={{ width: "6.2%" }} />  {/* ১৮. সপ্তাহ শেষে স্থিতি */}
-            <col style={{ width: "2.6%" }} />  {/* ১৯. সপ্তাহ শেষে বকেয়া - মোট ঋণী */}
-            <col style={{ width: "5.4%" }} />  {/* ২০. সপ্তাহ শেষে বকেয়া - টাকার পরিমাণ */}
+            <col style={{ width: "2.6%" }} />  {/* ১৯. সপ্তাহ শেষে বকেয়া - মোট ঋণী */}
+            <col style={{ width: "5.4%" }} />  {/* ২০. সপ্তাহ শেষে বকেয়া - টাকার পরিমাণ */}
             <col style={{ width: "2.2%" }} />  {/* ২১. পূর্ণ পরিশোধ - এ সপ্তাহে মোট */}
             <col style={{ width: "5.5%" }} />  {/* ২২. পূর্ণ পরিশোধ - এ সপ্তাহে টাকা */}
             <col style={{ width: "2.2%" }} />  {/* ২৩. পূর্ণ পরিশোধ - এ পর্যন্ত মোট */}
@@ -440,14 +440,14 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
               <th rowSpan={3} className="border border-black px-0.5 py-1">বর্তমান ঋণী সংখ্যা</th>
               <th colSpan={2} className="border border-black px-0.5 py-0.5">এ সপ্তাহে</th>
               <th rowSpan={3} className="border border-black px-0.5 py-1">গত সপ্তাহ পর্যন্ত বিতরণ</th>
-              <th colSpan={2} className="border border-black px-0.5 py-0.5">সপ্তাহের শুরুতে বকেয়া</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">সপ্তাহের শুরুতে বকেয়া</th>
               <th rowSpan={3} className="border border-black px-0.5 py-1">প্রারম্ভিক স্থিতি</th>
               <th rowSpan={3} className="border border-black px-0.5 py-1">এ সপ্তাহে পাওনা</th>
-              <th colSpan={3} className="border border-black px-0.5 py-0.5">এ সপ্তাহে আদায়</th>
+              <th colSpan={3} className="border border-black px-0.5 py-0.5">এ সপ্তাহে আদায়</th>
               <th rowSpan={3} className="border border-black px-0.5 py-1">এ সপ্তাহে বিতরণ</th>
               <th rowSpan={3} className="border border-black px-0.5 py-1">সার্ভিস চার্জ ধার্য্য</th>
               <th rowSpan={3} className="border border-black px-0.5 py-1">সপ্তাহ শেষে স্থিতি</th>
-              <th colSpan={2} className="border border-black px-0.5 py-0.5">সপ্তাহ শেষে বকেয়া</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">সপ্তাহ শেষে বকেয়া</th>
               <th colSpan={4} className="border border-black px-0.5 py-0.5">পূর্ণ পরিশোধ</th>
             </tr>
             {/* Header Row 2 */}
@@ -459,8 +459,8 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
               <th rowSpan={2} className="border border-black px-0.5 py-0.5">টাকার পরিমাণ</th>
 
               <th rowSpan={2} className="border border-black px-0.5 py-0.5">অগ্রীম</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-0.5">বকেয়া আদায়</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-0.5">মোট আদায়</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">বকেয়া আদায়</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">মোট আদায়</th>
 
               <th rowSpan={2} className="border border-black px-0.5 py-0.5">মোট ঋণী</th>
               <th rowSpan={2} className="border border-black px-0.5 py-0.5">টাকার পরিমাণ</th>
@@ -552,14 +552,14 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "pastDisbursedPrincipal", v) : undefined}
                     />
 
-                    {/* ৯. সপ্তাহের শুরুতে বকেয়া - ঋণী সংখ্যা */}
+                    {/* ৯. সপ্তাহের শুরুতে বকেয়া - ঋণী সংখ্যা */}
                     <EditableNumberCell
                       value={row.startOverdueCount || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "startOverdueCount", v) : undefined}
                     />
 
-                    {/* ১০. সপ্তাহের শুরুতে বকেয়া - টাকার পরিমাণ */}
+                    {/* ১০. সপ্তাহের শুরুতে বকেয়া - টাকার পরিমাণ */}
                     <EditableNumberCell
                       value={row.startOverdueAmount || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "startOverdueAmount", v) : undefined}
@@ -578,19 +578,19 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "duePrincipal", v) : undefined}
                     />
 
-                    {/* ১৫. এ সপ্তাহে আদায় - অগ্রীম */}
+                    {/* ১৫. এ সপ্তাহে আদায় - অগ্রীম */}
                     <EditableNumberCell
                       value={row.recoveredAdvance || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "recoveredAdvance", v) : undefined}
                     />
 
-                    {/* ১৬. এ সপ্তাহে আদায় - বকেয়া আদায় */}
+                    {/* ১৬. এ সপ্তাহে আদায় - বকেয়া আদায় */}
                     <EditableNumberCell
                       value={row.recoveredArrear || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "recoveredArrear", v) : undefined}
                     />
 
-                    {/* ১৭. এ সপ্তাহে আদায় - মোট আদায় */}
+                    {/* ১৭. এ সপ্তাহে আদায় - মোট আদায় */}
                     <EditableNumberCell
                       value={row.recoveredTotal || 0}
                       isBold
@@ -617,12 +617,12 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "endingPrincipal", v) : undefined}
                     />
 
-                    {/* ২২. সপ্তাহ শেষে বকেয়া - মোট ঋণী */}
+                    {/* ২২. সপ্তাহ শেষে বকেয়া - মোট ঋণী */}
                     <td className="border border-black px-0.5 py-1.5 text-center">
                       {row.endingOverdueCount > 0 ? toBanglaDigits(row.endingOverdueCount) : "-"}
                     </td>
 
-                    {/* ২৩. সপ্তাহ শেষে বকেয়া - টাকার পরিমাণ */}
+                    {/* ২৩. সপ্তাহ শেষে বকেয়া - টাকার পরিমাণ */}
                     <td className="border border-black px-0.5 py-1 text-right font-medium overflow-hidden">
                       {renderFitMoney(row.endingOverdueAmount)}
                     </td>

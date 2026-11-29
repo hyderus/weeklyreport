@@ -12,21 +12,21 @@ export interface WeeklyLoanReportRowData {
   thisWeekNewBorrowers: number;       // এ সপ্তাহে নতুন ঋণ গ্রহীতা
   thisWeekDefaulters: number;         // মোট খেলাপী সংখ্যা
   pastDisbursedPrincipal: number;     // গত সপ্তাহ পর্যন্ত বিতরণ
-  startOverdueCount: number;          // সপ্তাহের শুরুতে বকেয়া ঋণী সংখ্যা
-  startOverdueAmount: number;         // সপ্তাহের শুরুতে বকেয়া টাকার পরিমাণ
+  startOverdueCount: number;          // সপ্তাহের শুরুতে বকেয়া ঋণী সংখ্যা
+  startOverdueAmount: number;         // সপ্তাহের শুরুতে বকেয়া টাকার পরিমাণ
   openingPrincipal: number;           // প্রারম্ভিক স্থিতি আসল
   openingInterest: number;            // প্রারম্ভিক স্থিতি সুদ
   duePrincipal: number;               // এ সপ্তাহে পাওনা আসল
   dueInterest: number;                // এ সপ্তাহে পাওনা সুদ
-  recoveredAdvance: number;           // এ সপ্তাহে আদায় অগ্রীম
-  recoveredArrear: number;            // এ সপ্তাহে আদায় বকেয়া আদায়
-  recoveredTotal: number;             // এ সপ্তাহে আদায় মোট আদায়
+  recoveredAdvance: number;           // এ সপ্তাহে আদায় অগ্রীম
+  recoveredArrear: number;            // এ সপ্তাহে আদায় বকেয়া আদায়
+  recoveredTotal: number;             // এ সপ্তাহে আদায় মোট আদায়
   disbursedThisWeek: number;          // এ সপ্তাহে বিতরণ
   serviceChargeAssessed: number;      // সার্ভিস চার্জ ধার্য্য
   endingPrincipal: number;            // সপ্তাহ শেষে স্থিতি আসল
   endingInterest: number;             // সপ্তাহ শেষে স্থিতি সুদ
-  endingOverdueCount: number;         // সপ্তাহ শেষে বকেয়া মোট ঋণী
-  endingOverdueAmount: number;        // সপ্তাহ শেষে বকেয়া টাকার পরিমাণ
+  endingOverdueCount: number;         // সপ্তাহ শেষে বকেয়া মোট ঋণী
+  endingOverdueAmount: number;        // সপ্তাহ শেষে বকেয়া টাকার পরিমাণ
   closedThisWeekCount: number;        // পূর্ণ পরিশোধ এ সপ্তাহে মোট
   closedThisWeekAmount: number;       // পূর্ণ পরিশোধ এ সপ্তাহে টাকা
   closedCumulativeCount: number;      // পূর্ণ পরিশোধ এ পর্যন্ত মোট
@@ -38,7 +38,7 @@ export interface WeeklyLoanReportRowData {
   endingSavingsBalance?: number;      // সঞ্চয় স্থিতি
 }
 
-// 16-Column Weekly Savings Report Row Data (সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন)
+// 16-Column Weekly Savings Report Row Data (সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন)
 export interface WeeklySavingsReportRowData {
   id: string;
   samityOrOfficerName: string;        // ২. সমিতির/কর্মীর নাম ও নম্বর
@@ -53,8 +53,8 @@ export interface WeeklySavingsReportRowData {
   meetingAttendees: number;           // ৮. সাপ্তাহিক সভায় উপস্থিত
   partialWithdrawers: number;         // ৯. আংশিক উত্তোলনকারী
   fullWithdrawers: number;            // ১০. উত্তোলন কারী
-  savingsDefaulters: number;          // ১১. সঞ্চয় খেলাপী
-  activeSavers: number;               // ১২. এ সপ্তাহে সঞ্চয়কারী
+  savingsDefaulters: number;          // ১১. সঞ্চয় খেলাপী
+  activeSavers: number;               // ১২. এ সপ্তাহে সঞ্চয়কারী
   openingBalance: number;             // ১৩. প্রারম্ভিক স্থিতি
   savingsCollection: number;          // ১৪. এ সপ্তাহে জমা
   savingsRefund: number;              // ১৫. উত্তোলন

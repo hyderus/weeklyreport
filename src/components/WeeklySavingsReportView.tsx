@@ -202,12 +202,12 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   orgName = "সমাজ শোভা সংস্থা",
   branchName = "পাথরাইল শাখা",
   branchAddress = "পাথরাইল, দেলদুয়ার, টাঙ্গাইল।",
-  reportTitle = "সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন",
+  reportTitle = "সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন",
   weekRangeText = "",
   fieldOfficerName = "",
   managerName = "ব্যবস্থাপক",
   accountantName = "হিসাব রক্ষক",
-  projectName = "জাগরণ (সাধারণ সঞ্চয়)",
+  projectName = "জাগরণ (সাধারণ সঞ্চয়)",
   monthName = "নভেম্বর",
   weekNumberText = "৪র্থ সপ্তাহ",
   onUpdateHeaderField,
@@ -295,13 +295,13 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
             className="bg-transparent border-b border-black/40 focus:border-black outline-none px-1 py-0.5 text-[11px] font-bold text-black w-44 hover:bg-black/5 focus:bg-white print:hidden transition-colors"
           />
           <datalist id="savings-project-options">
-            <option value="জাগরণ (সাধারণ সঞ্চয়)" />
-            <option value="অগ্রসর (ক্ষুদ্র উদ্যোগ সঞ্চয়)" />
-            <option value="বুনিয়াদ (দরিদ্র সঞ্চয়)" />
-            <option value="সূফলা (কৃষি সঞ্চয়)" />
-            <option value="ঐচ্ছিক সঞ্চয়" />
-            <option value="মেয়াদী সঞ্চয়" />
-            <option value="সকল সঞ্চয় প্রকল্প" />
+            <option value="জাগরণ (সাধারণ সঞ্চয়)" />
+            <option value="অগ্রসর (ক্ষুদ্র উদ্যোগ সঞ্চয়)" />
+            <option value="বুনিয়াদ (দরিদ্র সঞ্চয়)" />
+            <option value="সূফলা (কৃষি সঞ্চয়)" />
+            <option value="ঐচ্ছিক সঞ্চয়" />
+            <option value="মেয়াদী সঞ্চয়" />
+            <option value="সকল সঞ্চয় প্রকল্প" />
           </datalist>
           <span className="hidden print:inline font-bold text-[11px] ml-1">
             {localProjectName || "...................................."}
@@ -328,14 +328,14 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                 <option key={m} value={m} />
               ))}
               <option value="কার্তিক" />
-              <option value="অগ্রহায়ণ" />
+              <option value="অগ্রহায়ণ" />
               <option value="পৌষ" />
               <option value="মাঘ" />
               <option value="ফাল্গুন" />
               <option value="চৈত্র" />
               <option value="বৈশাখ" />
               <option value="জ্যৈষ্ঠ" />
-              <option value="আষাঢ়" />
+              <option value="আষাঢ়" />
               <option value="শ্রাবণ" />
               <option value="ভাদ্র" />
               <option value="আশ্বিন" />
@@ -411,8 +411,8 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
             <col style={{ width: "6.0%" }} />   {/* ৮. সাপ্তাহিক সভায় উপস্থিত */}
             <col style={{ width: "6.0%" }} />   {/* ৯. আংশিক উত্তোলনকারী */}
             <col style={{ width: "5.5%" }} />   {/* ১০. উত্তোলন কারী */}
-            <col style={{ width: "5.0%" }} />   {/* ১১. সঞ্চয় খেলাপী */}
-            <col style={{ width: "6.0%" }} />   {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
+            <col style={{ width: "5.0%" }} />   {/* ১১. সঞ্চয় খেলাপী */}
+            <col style={{ width: "6.0%" }} />   {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
             <col style={{ width: "9.5%" }} />   {/* ১৩. প্রারম্ভিক স্থিতি */}
             <col style={{ width: "9.5%" }} />   {/* ১৪. এ সপ্তাহে জমা */}
             <col style={{ width: "9.0%" }} />   {/* ১৫. উত্তোলন */}
@@ -430,8 +430,8 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
               <th className="border border-black px-1 py-1">সাপ্তাহিক সভায় উপস্থিত</th>
               <th className="border border-black px-1 py-1">আংশিক উত্তোলনকারী</th>
               <th className="border border-black px-1 py-1">উত্তোলন কারী</th>
-              <th className="border border-black px-1 py-1">সঞ্চয় খেলাপী</th>
-              <th className="border border-black px-1 py-1">এ সপ্তাহে সঞ্চয়কারী</th>
+              <th className="border border-black px-1 py-1">সঞ্চয় খেলাপী</th>
+              <th className="border border-black px-1 py-1">এ সপ্তাহে সঞ্চয়কারী</th>
               <th className="border border-black px-1 py-1">প্রারম্ভিক স্থিতি</th>
               <th className="border border-black px-1 py-1">এ সপ্তাহে জমা</th>
               <th className="border border-black px-1 py-1">উত্তোলন</th>
@@ -479,7 +479,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                       {onDeleteRow && (
                         <button
                           onClick={() => onDeleteRow(row.id)}
-                          title="এই সঞ্চয় সারি মুছে ফেলুন"
+                          title="এই সঞ্চয় সারি মুছে ফেলুন"
                           className="no-print hidden group-hover:inline-block absolute right-0.5 top-0.5 text-red-600 hover:text-red-800 p-0.5"
                         >
                           <Trash2 className="w-2.5 h-2.5" />
@@ -551,14 +551,14 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "fullWithdrawers", v) : undefined}
                     />
 
-                    {/* ১১. সঞ্চয় খেলাপী */}
+                    {/* ১১. সঞ্চয় খেলাপী */}
                     <EditableNumberCell
                       value={row.savingsDefaulters || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsDefaulters", v) : undefined}
                     />
 
-                    {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
+                    {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
                     <EditableNumberCell
                       value={row.activeSavers || 0}
                       align="center"
@@ -656,7 +656,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
             onClick={onAddRow}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white hover:bg-neutral-800 rounded font-medium transition-all"
           >
-            <span>+ নতুন সঞ্চয় সমিতি / সারি যোগ করুন</span>
+            <span>+ নতুন সঞ্চয় সমিতি / সারি যোগ করুন</span>
           </button>
         </div>
       )}
