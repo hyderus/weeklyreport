@@ -32,13 +32,19 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
     <div className="bg-white text-black border border-black p-3 w-full">
       <div className="text-center mb-3 border-b border-black pb-2">
         {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
-        <h2 className="text-sm font-bold text-black">সাপ্তাহিক সঞ্চয় স্থিতি, আদায় ও ফেরত বিবরণী</h2>
-        <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-black mt-1">
-          <span>শাখা: <strong>{branchName}</strong></span>
-          {branchAddress && <span>ঠিকানা: <strong>{branchAddress}</strong></span>}
-          {weekRangeText && <span>সময়কাল: <strong>{weekRangeText}</strong></span>}
-          <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
-        </div>
+        <div className="text-xs font-semibold text-black mt-0.5">{branchName}</div>
+        {branchAddress && <div className="text-[11px] text-black mt-0.5">{branchAddress}</div>}
+        {weekRangeText && (
+          <div className="text-[11px] text-black mt-0.5">
+            সময়কাল: <strong>{weekRangeText}</strong>
+          </div>
+        )}
+        <h2 className="text-sm font-bold text-black mt-1.5">সাপ্তাহিক সঞ্চয় স্থিতি, আদায় ও ফেরত বিবরণী</h2>
+        {fieldOfficerName && (
+          <div className="text-[11px] text-black mt-0.5">
+            <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
+          </div>
+        )}
       </div>
 
       <div className="w-full overflow-hidden">

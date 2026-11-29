@@ -31,8 +31,8 @@ export default function WeeklyReportHomePage() {
   // Branch and Organization Info State
   const [branchInfo, setBranchInfo] = useState<BranchInfo>({
     orgName: "মাইক্রোফিন্যান্স সংস্থা",
-    branchName: "মিরপুর শাখা (০১)",
-    branchAddress: "মিরপুর-১০, ঢাকা-১২১৬",
+    branchName: "পাথরাইল শাখা",
+    branchAddress: "পাথরাইল, দেলদুয়ার, টাঙ্গাইল।",
     managerName: "শাখা ব্যবস্থাপক",
     accountantName: "হিসাবরক্ষক",
   });
@@ -56,8 +56,15 @@ export default function WeeklyReportHomePage() {
       const savedBranch = localStorage.getItem("mfi_weekly_branch_info");
       if (savedBranch) {
         const parsed = JSON.parse(savedBranch);
-        if (parsed && parsed.branchName) {
+        if (parsed && parsed.branchName && parsed.branchName !== "মিরপুর শাখা (০১)") {
           setBranchInfo(parsed);
+        } else if (parsed) {
+          setBranchInfo((prev) => ({
+            ...prev,
+            ...parsed,
+            branchName: "পাথরাইল শাখা",
+            branchAddress: "পাথরাইল, দেলদুয়ার, টাঙ্গাইল।",
+          }));
         }
       }
     } catch (e) {
@@ -292,7 +299,7 @@ export default function WeeklyReportHomePage() {
             {/* Date Range & Branch Badge */}
             <div className="flex items-center gap-2">
               <div className="text-[11px] font-bold text-black border border-black px-2 py-0.5 bg-white">
-                শাখা: {branchInfo.branchName}
+                {branchInfo.branchName}
               </div>
               <div className="text-[11px] font-bold text-black border border-black px-2 py-0.5 bg-white">
                 সময়কাল: {weekRange.dateRangeBangla}

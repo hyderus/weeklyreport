@@ -65,13 +65,19 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
       {/* Header */}
       <div className="text-center mb-2 border-b border-black pb-2">
         {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
-        <h2 className="text-sm font-bold text-black">{reportTitle}</h2>
-        <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-black mt-1">
-          <span>শাখা: <strong>{branchName}</strong></span>
-          {branchAddress && <span>ঠিকানা: <strong>{branchAddress}</strong></span>}
-          {weekRangeText && <span>সময়কাল: <strong>{weekRangeText}</strong></span>}
-          <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
-        </div>
+        <div className="text-xs font-semibold text-black mt-0.5">{branchName}</div>
+        {branchAddress && <div className="text-[11px] text-black mt-0.5">{branchAddress}</div>}
+        {weekRangeText && (
+          <div className="text-[11px] text-black mt-0.5">
+            সময়কাল: <strong>{weekRangeText}</strong>
+          </div>
+        )}
+        <h2 className="text-sm font-bold text-black mt-1.5">{reportTitle}</h2>
+        {fieldOfficerName && (
+          <div className="text-[11px] text-black mt-0.5">
+            <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
+          </div>
+        )}
       </div>
 
       {/* 22-Column Official Table (Numbering removed from labels, Principal & Interest merged with sub-breakdown) */}
