@@ -169,7 +169,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
   weekRangeText = "",
   fieldOfficerName = "",
   managerName = "ব্যবস্থাপক",
-  projectName = "জাগরণ (সাধারণ ঋণ)",
+  projectName = "ঋণ হিসাব",
   monthName = "নভেম্বর",
   weekNumberText = "৪র্থ সপ্তাহ",
   onUpdateHeaderField,
@@ -261,10 +261,11 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
               setLocalProjectName(e.target.value);
               onUpdateHeaderField?.("projectName", e.target.value);
             }}
-            placeholder="প্রকল্প লিখুন বা বাছুন"
+            placeholder="ঋণ হিসাব"
             className="bg-transparent border-b border-black/40 focus:border-black outline-none px-1 py-0.5 text-[11px] font-bold text-black w-44 hover:bg-black/5 focus:bg-white print:hidden transition-colors"
           />
           <datalist id="loan-project-options">
+            <option value="ঋণ হিসাব" />
             <option value="জাগরণ (সাধারণ ঋণ)" />
             <option value="অগ্রসর (ক্ষুদ্র উদ্যোগ ঋণ)" />
             <option value="বুনিয়াদ (দরিদ্র ঋণ)" />

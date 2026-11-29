@@ -167,7 +167,11 @@ export default function WeeklyReportHomePage() {
 
       const savedHeaders = localStorage.getItem("mfi_weekly_header_settings");
       if (savedHeaders) {
-        setHeaderSettings(JSON.parse(savedHeaders));
+        const parsed = JSON.parse(savedHeaders);
+        if (parsed.projectName === "জাগরণ (সাধারণ ঋণ)") {
+          parsed.projectName = "ঋণ হিসাব";
+        }
+        setHeaderSettings(parsed);
       }
     } catch (e) {
       console.error(e);
@@ -603,7 +607,7 @@ export default function WeeklyReportHomePage() {
 
   // Header settings for project name, month, date range, and week number
   const [headerSettings, setHeaderSettings] = useState({
-    projectName: "জাগরণ (সাধারণ ঋণ)",
+    projectName: "ঋণ হিসাব",
     monthName: "নভেম্বর",
     dateRange: "২২/১১/২০২৬ হতে ২৬/১১/২০২৬",
     weekNumber: "৪র্থ সপ্তাহ",
