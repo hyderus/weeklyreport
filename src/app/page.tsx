@@ -6,34 +6,59 @@ import {
   Layers, 
   TableProperties, 
   PiggyBank, 
-  Calculator, 
-  SlidersHorizontal, 
   Printer, 
-  Trash2
+  Trash2,
+  Building2,
+  MapPin,
+  Edit2,
+  UserPlus
 } from "lucide-react";
 
-import { DEFAULT_OFFICERS_DATA, DEMO_SAMPLE_OFFICERS, OfficerDataset } from "@/lib/sample-data";
+import { DEFAULT_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
 import { consolidateOfficersWeeklyReport } from "@/lib/report-engine";
 import { BANGLA_MONTHS, getAutomaticWeekRange } from "@/lib/date-utils";
 import { MultiOfficerConsolidatedView } from "@/components/MultiOfficerConsolidatedView";
 import { WeeklyLoanReportView } from "@/components/WeeklyLoanReportView";
 import { WeeklySavingsReportView } from "@/components/WeeklySavingsReportView";
-import { InteractiveCalculator } from "@/components/InteractiveCalculator";
-import { CustomDataEditor } from "@/components/CustomDataEditor";
+import { BranchEditModal, BranchInfo } from "@/components/BranchEditModal";
+import { AddOfficerModal } from "@/components/AddOfficerModal";
+import { OfficerDetailModal } from "@/components/OfficerDetailModal";
 
 export default function WeeklyReportHomePage() {
   const [officersData, setOfficersData] = useState<OfficerDataset[]>(DEFAULT_OFFICERS_DATA);
   const [selectedOfficerId, setSelectedOfficerId] = useState<string>("ALL");
-  const [activeTab, setActiveTab] = useState<"consolidated" | "loan27" | "savings16" | "calculator" | "editor">("consolidated");
+  const [activeTab, setActiveTab] = useState<"consolidated" | "loan27" | "savings16">("consolidated");
+
+  // Branch and Organization Info State
+  const [branchInfo, setBranchInfo] = useState<BranchInfo>({
+    orgName: "মাইক্রোফিন্যান্স সংস্থা",
+    branchName: "মিরপুর শাখা (০১)",
+    branchAddress: "মিরপুর-১০, ঢাকা-১২১৬",
+    managerName: "শাখা ব্যবস্থাপক",
+    accountantName: "হিসাবরক্ষক",
+  });
+
+  // Modal visibility states
+  const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  const [isAddOfficerModalOpen, setIsAddOfficerModalOpen] = useState(false);
+  const [managingOfficerId, setManagingOfficerId] = useState<string | null>(null);
 
   // Load from localStorage on client mount if available
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("mfi_weekly_officers_data");
-      if (saved) {
-        const parsed = JSON.parse(saved);
+      const savedOfficers = localStorage.getItem("mfi_weekly_officers_data");
+      if (savedOfficers) {
+        const parsed = JSON.parse(savedOfficers);
         if (Array.isArray(parsed)) {
           setOfficersData(parsed);
+        }
+      }
+
+      const savedBranch = localStorage.getItem("mfi_weekly_branch_info");
+      if (savedBranch) {
+        const parsed = JSON.parse(savedBranch);
+        if (parsed && parsed.branchName) {
+          setBranchInfo(parsed);
         }
       }
     } catch (e) {
@@ -50,26 +75,41 @@ export default function WeeklyReportHomePage() {
     }
   };
 
-  const handlePurgeAllData = () => {
-    if (confirm("আপনি কি নিশ্চিত সমস্ত ডাটা মুছে ফেলতে (Purge) চান?")) {
-      setOfficersData([]);
-      try {
-        localStorage.removeItem("mfi_weekly_officers_data");
-      } catch (e) {
-        console.error(e);
-      }
+  const handleSaveBranchInfo = (info: BranchInfo) => {
+    setBranchInfo(info);
+    try {
+      localStorage.setItem("mfi_weekly_branch_info", JSON.stringify(info));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleAddOfficer = (newOfficer: OfficerDataset) => {
+    const updated = [...officersData, newOfficer];
+    handleUpdateOfficersData(updated);
+    setSelectedOfficerId(newOfficer.officerId);
+  };
+
+  const handleUpdateSingleOfficer = (updatedOfficer: OfficerDataset) => {
+    const updated = officersData.map((o) =>
+      o.officerId === updatedOfficer.officerId ? updatedOfficer : o
+    );
+    handleUpdateOfficersData(updated);
+  };
+
+  const handleDeleteOfficer = (officerId: string) => {
+    const updated = officersData.filter((o) => o.officerId !== officerId);
+    handleUpdateOfficersData(updated);
+    if (selectedOfficerId === officerId) {
       setSelectedOfficerId("ALL");
     }
   };
 
-  const handleLoadDemo = () => {
-    setOfficersData(DEMO_SAMPLE_OFFICERS);
-    try {
-      localStorage.setItem("mfi_weekly_officers_data", JSON.stringify(DEMO_SAMPLE_OFFICERS));
-    } catch (e) {
-      console.error(e);
+  const handlePurgeAllData = () => {
+    if (confirm("আপনি কি নিশ্চিত সমস্ত কর্মকর্তার ডাটা মুছে ফেলতে (Purge) চান?")) {
+      handleUpdateOfficersData([]);
+      setSelectedOfficerId("ALL");
     }
-    setSelectedOfficerId("ALL");
   };
 
   // Date and Week filters
@@ -77,7 +117,6 @@ export default function WeeklyReportHomePage() {
   const [year, setYear] = useState<number>(now.getFullYear());
   const [monthIndex, setMonthIndex] = useState<number>(now.getMonth());
   const [weekNo, setWeekNo] = useState<number>(4); // Week 4
-  const [openingCash, setOpeningCash] = useState<number>(0);
 
   // Compute date range
   const weekRange = useMemo(() => {
@@ -91,12 +130,12 @@ export default function WeeklyReportHomePage() {
         officerId: o.officerId,
         officerName: o.officerName,
         officerCode: o.officerCode,
-        branchName: o.branchName,
+        branchName: branchInfo.branchName,
         rows: o.rows,
       })),
-      openingCash
+      0
     );
-  }, [officersData, openingCash]);
+  }, [officersData, branchInfo.branchName]);
 
   // Filtered rows for 27-column and 16-column views based on selected officer
   const displayRows = useMemo(() => {
@@ -108,6 +147,7 @@ export default function WeeklyReportHomePage() {
   }, [officersData, selectedOfficerId]);
 
   const currentOfficerObj = officersData.find((o) => o.officerId === selectedOfficerId);
+  const officerBeingManaged = officersData.find((o) => o.officerId === managingOfficerId) || null;
 
   const handlePrint = () => {
     window.print();
@@ -126,30 +166,53 @@ export default function WeeklyReportHomePage() {
               <h1 className="font-bold text-sm sm:text-base leading-tight">
                 MFI Weekly Report Engine
               </h1>
-              <p className="text-[11px] text-slate-400">
-                সাপ্তাহিক প্রতিবেদন ও একাধিক মাঠ কর্মকর্তার সমন্বিত রিপোর্ট জেনারেটর
-              </p>
+              <div className="flex items-center gap-2 text-[11px] text-slate-300">
+                <span className="font-semibold text-white">{branchInfo.branchName}</span>
+                <span className="text-slate-500">•</span>
+                <span className="text-slate-400 truncate max-w-[200px]">{branchInfo.branchAddress}</span>
+                <button
+                  onClick={() => setIsBranchModalOpen(true)}
+                  className="text-blue-400 hover:text-blue-300 underline flex items-center gap-1 font-medium ml-1"
+                  title="শাখা ও ঠিকানা সম্পাদনা করুন"
+                >
+                  <Edit2 className="w-2.5 h-2.5" />
+                  সম্পাদনা
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Action buttons */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsAddOfficerModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>+ কর্মকর্তা যোগ</span>
+            </button>
+            <button
+              onClick={() => setIsBranchModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold shadow-xs transition-colors"
+            >
+              <Building2 className="w-3.5 h-3.5 text-blue-400" />
+              <span>শাখার ঠিকানা</span>
+            </button>
             {officersData.length > 0 && (
               <button
                 onClick={handlePurgeAllData}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600/80 hover:bg-rose-600 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-rose-600/80 hover:bg-rose-600 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
                 title="সমস্ত ডাটা খালি করুন"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>ডাটা মুছুন</span>
               </button>
             )}
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>প্রিন্ট করুন</span>
+              <span>প্রিন্ট</span>
             </button>
           </div>
         </div>
@@ -225,14 +288,19 @@ export default function WeeklyReportHomePage() {
               </div>
             </div>
 
-            {/* Date Range Badge */}
-            <div className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
-              সময়সীমা: <span className="text-blue-700 font-bold">{weekRange.dateRangeBangla}</span>
+            {/* Date Range & Branch Badge */}
+            <div className="flex items-center gap-2">
+              <div className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                শাখা: <span className="text-slate-900 font-bold">{branchInfo.branchName}</span>
+              </div>
+              <div className="text-[11px] font-semibold text-slate-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+                সময়সীমা: <span className="text-blue-700 font-bold">{weekRange.dateRangeBangla}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Tab Navigation */}
+        {/* Clean 3 Tabs (Removed Calculator and Editor tabs as requested) */}
         <div className="no-print flex flex-wrap border-b border-slate-200 gap-1 text-xs font-semibold">
           <button
             onClick={() => setActiveTab("consolidated")}
@@ -269,30 +337,6 @@ export default function WeeklyReportHomePage() {
             <PiggyBank className="w-4 h-4" />
             <span>সাপ্তাহিক সঞ্চয় বিবরণী (১৬ কলাম)</span>
           </button>
-
-          <button
-            onClick={() => setActiveTab("calculator")}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all ${
-              activeTab === "calculator"
-                ? "border-blue-600 text-blue-700 bg-white rounded-t-lg shadow-2xs font-bold"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
-            }`}
-          >
-            <Calculator className="w-4 h-4" />
-            <span>কিস্তি ও শিডিউল ক্যালকুলেটর</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("editor")}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all ${
-              activeTab === "editor"
-                ? "border-blue-600 text-blue-700 bg-white rounded-t-lg shadow-2xs font-bold"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
-            }`}
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-            <span>কর্মকর্তা ও ডাটা এন্ট্রি এডিটর</span>
-          </button>
         </div>
 
         {/* Tab Content Rendering */}
@@ -307,39 +351,61 @@ export default function WeeklyReportHomePage() {
                   setActiveTab("loan27");
                 }
               }}
+              onOpenAddOfficer={() => setIsAddOfficerModalOpen(true)}
+              onManageOfficer={(id) => setManagingOfficerId(id)}
             />
           )}
 
           {activeTab === "loan27" && (
             <WeeklyLoanReportView
               rows={displayRows}
-              branchName="মিরপুর শাখা (০১)"
+              orgName={branchInfo.orgName}
+              branchName={branchInfo.branchName}
+              branchAddress={branchInfo.branchAddress}
               weekRangeText={weekRange.dateRangeBangla}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : "সকল মাঠ কর্মকর্তা (একত্রে)"}
+              managerName={branchInfo.managerName}
             />
           )}
 
           {activeTab === "savings16" && (
             <WeeklySavingsReportView
               rows={displayRows}
-              branchName="মিরপুর শাখা (০১)"
+              orgName={branchInfo.orgName}
+              branchName={branchInfo.branchName}
+              branchAddress={branchInfo.branchAddress}
               weekRangeText={weekRange.dateRangeBangla}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : "সকল মাঠ কর্মকর্তা (একত্রে)"}
             />
           )}
-
-          {activeTab === "calculator" && <InteractiveCalculator />}
-
-          {activeTab === "editor" && (
-            <CustomDataEditor
-              officersData={officersData}
-              onUpdateOfficersData={handleUpdateOfficersData}
-              onPurgeAll={handlePurgeAllData}
-              onLoadDemo={handleLoadDemo}
-            />
-          )}
         </div>
       </main>
+
+      {/* Branch & Address Edit Modal */}
+      <BranchEditModal
+        isOpen={isBranchModalOpen}
+        onClose={() => setIsBranchModalOpen(false)}
+        branchInfo={branchInfo}
+        onSave={handleSaveBranchInfo}
+      />
+
+      {/* Add Field Officer Modal */}
+      <AddOfficerModal
+        isOpen={isAddOfficerModalOpen}
+        onClose={() => setIsAddOfficerModalOpen(false)}
+        branchName={branchInfo.branchName}
+        onAddOfficer={handleAddOfficer}
+        existingCount={officersData.length}
+      />
+
+      {/* Officer Detail & Samity Management Modal */}
+      <OfficerDetailModal
+        isOpen={!!managingOfficerId}
+        onClose={() => setManagingOfficerId(null)}
+        officer={officerBeingManaged}
+        onUpdateOfficer={handleUpdateSingleOfficer}
+        onDeleteOfficer={handleDeleteOfficer}
+      />
 
       {/* Footer */}
       <footer className="no-print mt-auto py-4 bg-white border-t border-slate-200 text-center text-xs text-slate-500">

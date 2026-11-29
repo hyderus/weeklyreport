@@ -6,7 +6,9 @@ import { formatReportMoney, toBanglaDigits, getAutoFitCellClass } from "@/lib/da
 
 interface WeeklyLoanReportViewProps {
   rows: WeeklyLoanReportRowData[];
+  orgName?: string;
   branchName?: string;
+  branchAddress?: string;
   reportTitle?: string;
   weekRangeText?: string;
   fieldOfficerName?: string;
@@ -15,7 +17,9 @@ interface WeeklyLoanReportViewProps {
 
 export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
   rows,
+  orgName,
   branchName = "প্রধান শাখা",
+  branchAddress,
   reportTitle = "সাপ্তাহিক ঋণ আদায় ও বিতরণ বিবরণী (অফিসিয়াল প্রতিবেদন)",
   weekRangeText = "",
   fieldOfficerName = "সকল মাঠ কর্মকর্তা",
@@ -57,9 +61,11 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 print:p-0 print:border-none print:shadow-none">
       {/* Header for print / official view */}
       <div className="text-center mb-4 border-b border-slate-200 pb-3">
+        {orgName && <h1 className="text-base font-extrabold text-slate-900">{orgName}</h1>}
         <h2 className="text-lg font-bold text-slate-800">{reportTitle}</h2>
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600 mt-1">
           <span>শাখা: <strong>{branchName}</strong></span>
+          {branchAddress && <span>ঠিকানা: <strong>{branchAddress}</strong></span>}
           {weekRangeText && <span>সময়কাল: <strong>{weekRangeText}</strong></span>}
           <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
         </div>
