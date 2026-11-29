@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { WeeklyLoanReportRowData } from "@/lib/report-engine";
 import { formatReportMoney, toBanglaDigits, toEnglishDigits, BANGLA_MONTHS } from "@/lib/date-utils";
+import { handleGridCellKeyDown } from "@/lib/grid-navigation";
 
 // Inline Editable Number Cell Component
 const EditableNumberCell: React.FC<{
@@ -22,9 +23,10 @@ const EditableNumberCell: React.FC<{
     }
   }, [value, editing]);
 
-  const handleFocus = () => {
+  const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     setText(value > 0 ? toBanglaDigits(value) : "");
     setEditing(true);
+    e.target.select();
   };
 
   const handleBlur = () => {
@@ -42,9 +44,13 @@ const EditableNumberCell: React.FC<{
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      (e.target as HTMLInputElement).blur();
+    if (e.key === "Escape") {
+      setText(value > 0 ? toBanglaDigits(value) : "");
+      setEditing(false);
+      e.currentTarget.blur();
+      return;
     }
+    handleGridCellKeyDown(e, false);
   };
 
   const displayBangla = value > 0 
@@ -90,9 +96,10 @@ const EditableTextCell: React.FC<{
     }
   }, [value, editing]);
 
-  const handleFocus = () => {
+  const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     setText(toBanglaDigits(value));
     setEditing(true);
+    e.target.select();
   };
 
   const handleBlur = () => {
@@ -101,6 +108,16 @@ const EditableTextCell: React.FC<{
     if (onChange && converted !== value) {
       onChange(converted);
     }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setText(toBanglaDigits(value));
+      setEditing(false);
+      e.currentTarget.blur();
+      return;
+    }
+    handleGridCellKeyDown(e, true);
   };
 
   const displayVal = toBanglaDigits(value);
@@ -115,9 +132,7 @@ const EditableTextCell: React.FC<{
             onFocus={handleFocus}
             onBlur={handleBlur}
             onChange={(e) => setText(toBanglaDigits(e.target.value))}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-            }}
+            onKeyDown={handleKeyDown}
             className="w-full text-left bg-transparent border-0 outline-none p-0 text-black hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden truncate"
           />
           <span className="hidden print:inline">{displayVal}</span>
