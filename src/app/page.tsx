@@ -561,7 +561,7 @@ export default function WeeklyReportHomePage() {
             }`}
           >
             <TableProperties className="w-3.5 h-3.5" />
-            <span>অফিসিয়াল ঋণ বিবরণী (২৭ কলাম)</span>
+            <span>সাপ্তাহিক ঋণ প্রতিবেদন (২৭ কলাম)</span>
           </button>
 
           <button
@@ -573,7 +573,7 @@ export default function WeeklyReportHomePage() {
             }`}
           >
             <PiggyBank className="w-3.5 h-3.5" />
-            <span>সাপ্তাহিক সঞ্চয় বিবরণী (১৬ কলাম)</span>
+            <span>সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন (১৬ কলাম)</span>
           </button>
         </div>
 
@@ -617,6 +617,8 @@ export default function WeeklyReportHomePage() {
               branchAddress={branchInfo.branchAddress}
               weekRangeText={weekRange.dateRangeBangla}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
+              managerName={branchInfo.managerName}
+              accountantName={branchInfo.accountantName}
               onUpdateRowField={handleUpdateRowField}
             />
           )}

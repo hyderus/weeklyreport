@@ -3,30 +3,16 @@
 import React, { useState, useEffect } from "react";
 import { WeeklyLoanReportRowData } from "@/lib/report-engine";
 import { formatReportMoney, toBanglaDigits, toEnglishDigits } from "@/lib/date-utils";
-import { Plus, Trash2 } from "lucide-react";
-
-interface WeeklyLoanReportViewProps {
-  rows: WeeklyLoanReportRowData[];
-  orgName?: string;
-  branchName?: string;
-  branchAddress?: string;
-  reportTitle?: string;
-  weekRangeText?: string;
-  fieldOfficerName?: string;
-  managerName?: string;
-  onUpdateRowField?: (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => void;
-  onAddRow?: () => void;
-  onDeleteRow?: (rowId: string) => void;
-}
+import { Trash2 } from "lucide-react";
 
 // Inline Editable Number Cell Component
 const EditableNumberCell: React.FC<{
   value: number;
   onChange?: (val: number) => void;
-  className?: string;
-  align?: "center" | "right";
+  align?: "left" | "center" | "right";
   isBold?: boolean;
-}> = ({ value, onChange, className = "", align = "right", isBold = false }) => {
+  className?: string;
+}> = ({ value, onChange, align = "right", isBold = false, className = "" }) => {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(value > 0 ? toBanglaDigits(value) : "");
 
@@ -141,45 +127,59 @@ const EditableTextCell: React.FC<{
   );
 };
 
+interface WeeklyLoanReportViewProps {
+  rows: WeeklyLoanReportRowData[];
+  orgName?: string;
+  branchName?: string;
+  branchAddress?: string;
+  reportTitle?: string;
+  weekRangeText?: string;
+  fieldOfficerName?: string;
+  managerName?: string;
+  onUpdateRowField?: (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => void;
+  onAddRow?: () => void;
+  onDeleteRow?: (rowId: string) => void;
+}
+
 export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
   rows,
-  orgName,
+  orgName = "সমাজ শোভা সংস্থা",
   branchName = "পাথরাইল শাখা",
-  branchAddress,
-  reportTitle = "সাপ্তাহিক ঋণ আদায় ও বিতরণ বিবরণী",
+  branchAddress = "পাথরাইল, দেলদুয়ার, টাঙ্গাইল।",
+  reportTitle = "সাপ্তাহিক ঋণ প্রতিবেদন",
   weekRangeText = "",
   fieldOfficerName = "",
-  managerName = "শাখা ব্যবস্থাপক",
+  managerName = "ব্যবস্থাপক",
   onUpdateRowField,
   onAddRow,
   onDeleteRow,
 }) => {
-  // Aggregate calculations
+  // Aggregate calculations for all 27 columns
   const totalSamityCount = rows.reduce((s, r) => s + (r.samityCount || 1), 0);
   const totalCumulativeBorrowers = rows.reduce((s, r) => s + (r.cumulativeBorrowers || 0), 0);
   const totalActiveBorrowers = rows.reduce((s, r) => s + (r.activeBorrowers || 0), 0);
   const totalThisWeekNewBorrowers = rows.reduce((s, r) => s + (r.thisWeekNewBorrowers || 0), 0);
   const totalThisWeekDefaulters = rows.reduce((s, r) => s + (r.thisWeekDefaulters || 0), 0);
 
-  const totalPastDisbursedPrincipal = rows.reduce((s, r) => s + (r.pastDisbursedPrincipal || 0), 0);
-  const totalDisbursedThisWeek = rows.reduce((s, r) => s + (r.disbursedThisWeek || 0), 0);
-  const totalServiceChargeAssessed = rows.reduce((s, r) => s + (r.serviceChargeAssessed || 0), 0);
+  const totalPastDisbursed = rows.reduce((s, r) => s + (r.pastDisbursedPrincipal || 0), 0);
+  const totalStartOverdueCount = rows.reduce((s, r) => s + (r.startOverdueCount || 0), 0);
+  const totalStartOverdueAmount = rows.reduce((s, r) => s + (r.startOverdueAmount || 0), 0);
 
   const totalOpeningPrincipal = rows.reduce((s, r) => s + (r.openingPrincipal || 0), 0);
   const totalOpeningInterest = rows.reduce((s, r) => s + (r.openingInterest || 0), 0);
-  const totalOpeningCombined = totalOpeningPrincipal + totalOpeningInterest;
 
   const totalDuePrincipal = rows.reduce((s, r) => s + (r.duePrincipal || 0), 0);
   const totalDueInterest = rows.reduce((s, r) => s + (r.dueInterest || 0), 0);
-  const totalDueCombined = totalDuePrincipal + totalDueInterest;
 
   const totalRecoveredAdvance = rows.reduce((s, r) => s + (r.recoveredAdvance || 0), 0);
   const totalRecoveredArrear = rows.reduce((s, r) => s + (r.recoveredArrear || 0), 0);
   const totalRecoveredTotal = rows.reduce((s, r) => s + (r.recoveredTotal || 0), 0);
 
+  const totalDisbursedThisWeek = rows.reduce((s, r) => s + (r.disbursedThisWeek || 0), 0);
+  const totalServiceCharge = rows.reduce((s, r) => s + (r.serviceChargeAssessed || 0), 0);
+
   const totalEndingPrincipal = rows.reduce((s, r) => s + (r.endingPrincipal || 0), 0);
   const totalEndingInterest = rows.reduce((s, r) => s + (r.endingInterest || 0), 0);
-  const totalEndingCombined = totalEndingPrincipal + totalEndingInterest;
 
   const totalEndingOverdueCount = rows.reduce((s, r) => s + (r.endingOverdueCount || 0), 0);
   const totalEndingOverdueAmount = rows.reduce((s, r) => s + (r.endingOverdueAmount || 0), 0);
@@ -191,91 +191,118 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
 
   return (
     <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
-      {/* Header */}
-      <div className="text-center mb-2 pb-2">
-        {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
+      {/* 1:1 Matching Header with Original Form */}
+      <div className="relative mb-2 pb-1 text-center">
+        {/* Top Left: প্রকল্পের নাম */}
+        <div className="absolute left-0 top-0 text-[11px] font-bold text-black hidden sm:block print:block">
+          প্রকল্পের নাম :
+        </div>
+
+        {/* Top Right: মাসের নাম, তারিখ, সাপ্তাহিক নং */}
+        <div className="absolute right-0 top-0 text-[10px] text-right text-black leading-tight hidden sm:block print:block">
+          <div>মাসের নাম : ....................</div>
+          <div>তারিখ : {weekRangeText ? toBanglaDigits(weekRangeText) : "............ হইতে ............"}</div>
+          <div>সাপ্তাহিক নং : ....................</div>
+        </div>
+
+        {/* Center: সংস্থা, শাখা ও ঠিকানা */}
+        <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>
+        <div className="text-xs font-semibold text-black mt-0.5">{toBanglaDigits(branchAddress)}</div>
         <div className="text-xs font-semibold text-black mt-0.5">{toBanglaDigits(branchName)}</div>
-        {branchAddress && <div className="text-[11px] text-black mt-0.5">{toBanglaDigits(branchAddress)}</div>}
-        {weekRangeText && (
-          <div className="text-[11px] text-black mt-0.5">
-            সময়কাল: <strong>{toBanglaDigits(weekRangeText)}</strong>
-          </div>
-        )}
-        <h2 className="text-sm font-bold text-black mt-1.5">{toBanglaDigits(reportTitle)}</h2>
-        {fieldOfficerName && !fieldOfficerName.includes("সকল মাঠ কর্মকর্তা") && (
-          <div className="text-[11px] text-black mt-0.5">
-            <span>দায়িত্বপ্রাপ্ত: <strong>{toBanglaDigits(fieldOfficerName)}</strong></span>
-          </div>
-        )}
+        <h2 className="text-sm font-bold text-black mt-1 uppercase tracking-wide">{toBanglaDigits(reportTitle)}</h2>
       </div>
 
-      {/* 22-Column Official Table */}
+      {/* 27-Column Official Table Matching 1:1 with Original Form */}
       <div className="w-full overflow-hidden">
-        <table className="table-fixed w-full border-collapse border border-black text-[9.5px] leading-tight text-black bg-[#FAF7F2] print:bg-white">
+        <table className="table-fixed w-full border-collapse border border-black text-[8.5px] leading-tight text-black bg-[#FAF7F2] print:bg-white">
           <colgroup>
-            <col style={{ width: "3.0%" }} />  {/* ক্রমিক */}
-            <col style={{ width: "11.0%" }} /> {/* সমিতির নাম */}
-            <col style={{ width: "3.0%" }} />  {/* সমিতি */}
-            <col style={{ width: "3.5%" }} />  {/* এ পর্যন্ত */}
-            <col style={{ width: "3.5%" }} />  {/* বর্তমান */}
-            <col style={{ width: "3.0%" }} />  {/* এ সপ্তাহে */}
-            <col style={{ width: "3.0%" }} />  {/* খেলাপী */}
-            <col style={{ width: "5.5%" }} />  {/* গত সপ্তাহ */}
-            <col style={{ width: "5.5%" }} />  {/* এ সপ্তাহে */}
-            <col style={{ width: "5.0%" }} />  {/* সার্ভিস চার্জ */}
-            <col style={{ width: "6.5%" }} />  {/* প্রারম্ভিক স্থিতি */}
-            <col style={{ width: "6.0%" }} />  {/* চলতি পাওনা */}
-            <col style={{ width: "4.0%" }} />  {/* অগ্রীম */}
-            <col style={{ width: "4.0%" }} />  {/* বকেয়া */}
-            <col style={{ width: "6.0%" }} />  {/* মোট আদায় */}
-            <col style={{ width: "6.5%" }} />  {/* সপ্তাহ শেষে স্থিতি */}
-            <col style={{ width: "3.0%" }} />  {/* বকেয়া ঋণী */}
-            <col style={{ width: "4.0%" }} />  {/* বকেয়া টাকা */}
-            <col style={{ width: "3.0%" }} />  {/* পূর্ণ চলতি সংখ্যা */}
-            <col style={{ width: "4.0%" }} />  {/* পূর্ণ চলতি টাকা */}
-            <col style={{ width: "3.0%" }} />  {/* পূর্ণ মোট সংখ্যা */}
-            <col style={{ width: "4.5%" }} />  {/* পূর্ণ মোট টাকা */}
+            <col style={{ width: "2.5%" }} />  {/* ১. ক্রমিক নং */}
+            <col style={{ width: "8.5%" }} />  {/* ২. সমিতির/কর্মীর নাম ও নম্বর */}
+            <col style={{ width: "2.5%" }} />  {/* ৩. সমিতি সংখ্যা */}
+            <col style={{ width: "3.2%" }} />  {/* ৪. এ পর্যন্ত ঋণ গ্রহীতা */}
+            <col style={{ width: "3.2%" }} />  {/* ৫. বর্তমান ঋণী সংখ্যা */}
+            <col style={{ width: "2.8%" }} />  {/* ৬. এ সপ্তাহে - ঋণ গ্রহীতা */}
+            <col style={{ width: "2.8%" }} />  {/* ৭. এ সপ্তাহে - মোট খেলাপী সংখ্যা */}
+            <col style={{ width: "4.5%" }} />  {/* ৮. গত সপ্তাহ পর্যন্ত বিতরণ */}
+            <col style={{ width: "2.8%" }} />  {/* ৯. সপ্তাহের শুরুতে বকেয়া - ঋণী সংখ্যা */}
+            <col style={{ width: "4.0%" }} />  {/* ১০. সপ্তাহের শুরুতে বকেয়া - টাকার পরিমাণ */}
+            <col style={{ width: "4.5%" }} />  {/* ১১. প্রারম্ভিক স্থিতি - আসল */}
+            <col style={{ width: "3.5%" }} />  {/* ১২. প্রারম্ভিক স্থিতি - সুদ */}
+            <col style={{ width: "4.0%" }} />  {/* ১৩. এ সপ্তাহে পাওনা - আসল */}
+            <col style={{ width: "3.2%" }} />  {/* ১৪. এ সপ্তাহে পাওনা - সুদ */}
+            <col style={{ width: "3.2%" }} />  {/* ১৫. এ সপ্তাহে আদায় - অগ্রীম */}
+            <col style={{ width: "3.5%" }} />  {/* ১৬. এ সপ্তাহে আদায় - বকেয়া আদায় */}
+            <col style={{ width: "4.2%" }} />  {/* ১৭. এ সপ্তাহে আদায় - মোট আদায় */}
+            <col style={{ width: "4.5%" }} />  {/* ১৮. এ সপ্তাহে বিতরণ */}
+            <col style={{ width: "3.5%" }} />  {/* ১৯. সার্ভিস চার্জ ধার্য্য */}
+            <col style={{ width: "4.5%" }} />  {/* ২০. সপ্তাহ শেষে স্থিতি - আসল */}
+            <col style={{ width: "3.5%" }} />  {/* ২১. সপ্তাহ শেষে স্থিতি - সুদ */}
+            <col style={{ width: "2.8%" }} />  {/* ২২. সপ্তাহ শেষে বকেয়া - মোট ঋণী */}
+            <col style={{ width: "4.0%" }} />  {/* ২৩. সপ্তাহ শেষে বকেয়া - টাকার পরিমাণ */}
+            <col style={{ width: "2.6%" }} />  {/* ২৪. পূর্ণ পরিশোধ - এ সপ্তাহে মোট */}
+            <col style={{ width: "3.9%" }} />  {/* ২৫. পূর্ণ পরিশোধ - এ সপ্তাহে টাকা */}
+            <col style={{ width: "2.6%" }} />  {/* ২৬. পূর্ণ পরিশোধ - এ পর্যন্ত মোট */}
+            <col style={{ width: "3.8%" }} />  {/* ২৭. পূর্ণ পরিশোধ - এ পর্যন্ত টাকা */}
           </colgroup>
           <thead>
-            {/* Header Row 1: Groups */}
+            {/* Header Row 1 */}
             <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-b border-black text-center">
-              <th rowSpan={2} className="border border-black px-0.5 py-1.5">ক্রমিক</th>
-              <th rowSpan={2} className="border border-black px-1 py-1.5">সমিতির নাম</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1.5">সমিতি</th>
-              <th colSpan={4} className="border border-black px-0.5 py-1">ঋণ গ্রহীতার সংখ্যা</th>
-              <th colSpan={2} className="border border-black px-0.5 py-1">ঋণ বিতরণ</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1.5">সার্ভিস চার্জ</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1.5">প্রারম্ভিক স্থিতি</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1.5">চলতি পাওনা</th>
-              <th colSpan={3} className="border border-black px-0.5 py-1">চলতি আদায়</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1.5">সপ্তাহ শেষে স্থিতি</th>
-              <th colSpan={2} className="border border-black px-0.5 py-1">বকেয়া</th>
-              <th colSpan={2} className="border border-black px-0.5 py-1">পূর্ণ পরিশোধ (চলতি)</th>
-              <th colSpan={2} className="border border-black px-0.5 py-1">পূর্ণ পরিশোধ (এ পর্যন্ত)</th>
+              <th rowSpan={3} className="border border-black px-0.5 py-1">ক্রমিক নং</th>
+              <th rowSpan={3} className="border border-black px-1 py-1">সমিতির/কর্মীর নাম ও নম্বর</th>
+              <th rowSpan={3} className="border border-black px-0.5 py-1">সমিতি সংখ্যা</th>
+              <th rowSpan={3} className="border border-black px-0.5 py-1">এ পর্যন্ত ঋণ গ্রহীতা</th>
+              <th rowSpan={3} className="border border-black px-0.5 py-1">বর্তমান ঋণী সংখ্যা</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">এ সপ্তাহে</th>
+              <th rowSpan={3} className="border border-black px-0.5 py-1">গত সপ্তাহ পর্যন্ত বিতরণ</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">সপ্তাহের শুরুতে বকেয়া</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">প্রারম্ভিক স্থিতি</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">এ সপ্তাহে পাওনা</th>
+              <th colSpan={3} className="border border-black px-0.5 py-0.5">এ সপ্তাহে আদায়</th>
+              <th rowSpan={3} className="border border-black px-0.5 py-1">এ সপ্তাহে বিতরণ</th>
+              <th rowSpan={3} className="border border-black px-0.5 py-1">সার্ভিস চার্জ ধার্য্য</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">সপ্তাহ শেষে স্থিতি</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">সপ্তাহ শেষে বকেয়া</th>
+              <th colSpan={4} className="border border-black px-0.5 py-0.5">পূর্ণ পরিশোধ</th>
             </tr>
-            {/* Header Row 2: Sub-columns */}
+            {/* Header Row 2 */}
             <tr className="bg-[#FAF7F2] print:bg-white text-black font-semibold border-b border-black text-center">
-              <th className="border border-black px-0.5 py-1">এ পর্যন্ত</th>
-              <th className="border border-black px-0.5 py-1">বর্তমান</th>
-              <th className="border border-black px-0.5 py-1">এ সপ্তাহে</th>
-              <th className="border border-black px-0.5 py-1">খেলাপী</th>
-              <th className="border border-black px-0.5 py-1">গত সপ্তাহ</th>
-              <th className="border border-black px-0.5 py-1">এ সপ্তাহে</th>
-              <th className="border border-black px-0.5 py-1">অগ্রীম</th>
-              <th className="border border-black px-0.5 py-1">বকেয়া</th>
-              <th className="border border-black px-0.5 py-1">মোট আদায়</th>
-              <th className="border border-black px-0.5 py-1">ঋণী</th>
-              <th className="border border-black px-0.5 py-1">টাকা</th>
-              <th className="border border-black px-0.5 py-1">সংখ্যা</th>
-              <th className="border border-black px-0.5 py-1">টাকা</th>
-              <th className="border border-black px-0.5 py-1">সংখ্যা</th>
-              <th className="border border-black px-0.5 py-1">টাকা</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">ঋণ গ্রহীতা</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">মোট খেলাপী সংখ্যা</th>
+              
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">ঋণী সংখ্যা</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">টাকার পরিমাণ</th>
+
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">আসল</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">সুদ</th>
+
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">আসল</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">সুদ</th>
+
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">অগ্রীম</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">বকেয়া আদায়</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">মোট আদায়</th>
+
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">আসল</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">সুদ</th>
+
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">মোট ঋণী</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-0.5">টাকার পরিমাণ</th>
+
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">এ সপ্তাহে</th>
+              <th colSpan={2} className="border border-black px-0.5 py-0.5">এ পর্যন্ত</th>
+            </tr>
+            {/* Header Row 3 (Only for পূর্ণ পরিশোধ sub-columns) */}
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-semibold border-b border-black text-center">
+              <th className="border border-black px-0.5 py-0.5">মোট</th>
+              <th className="border border-black px-0.5 py-0.5">টাকা</th>
+              <th className="border border-black px-0.5 py-0.5">মোট</th>
+              <th className="border border-black px-0.5 py-0.5">টাকা</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={22} className="border border-black py-8 text-center text-black">
+                <td colSpan={27} className="border border-black py-8 text-center text-black">
                   <p className="font-bold text-xs text-black">কোনো ঋণ সমিতির তথ্য নেই (খালি শিট)</p>
                   <p className="text-[10px] text-black mt-0.5">
                     নিচের &apos;+ নতুন সমিতি / সারি যোগ করুন&apos; বাটনে ক্লিক করে হিসাব শুরু করুন।
@@ -284,12 +311,9 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
               </tr>
             ) : (
               rows.map((row, idx) => {
-                const openCombined = (row.openingPrincipal || 0) + (row.openingInterest || 0);
-                const dueCombined = (row.duePrincipal || 0) + (row.dueInterest || 0);
-                const endCombined = (row.endingPrincipal || 0) + (row.endingInterest || 0);
-
                 return (
                   <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 group h-7">
+                    {/* ১. ক্রমিক নং */}
                     <td className="border border-black px-0.5 py-1.5 text-center font-medium relative">
                       {toBanglaDigits(idx + 1)}
                       {onDeleteRow && (
@@ -303,135 +327,168 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                       )}
                     </td>
 
-                    {/* সমিতির নাম */}
+                    {/* ২. সমিতির/কর্মীর নাম ও নম্বর */}
                     <EditableTextCell
                       value={row.samityOrOfficerName}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "samityOrOfficerName", v) : undefined}
                       title={row.samityOrOfficerName}
                     />
 
-                    {/* সমিতি সংখ্যা */}
+                    {/* ৩. সমিতি সংখ্যা */}
                     <EditableNumberCell
                       value={row.samityCount || 1}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "samityCount", v) : undefined}
                     />
 
-                    {/* ঋণ গ্রহীতার সংখ্যা - এ পর্যন্ত */}
+                    {/* ৪. এ পর্যন্ত ঋণ গ্রহীতা */}
                     <EditableNumberCell
                       value={row.cumulativeBorrowers || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "cumulativeBorrowers", v) : undefined}
                     />
 
-                    {/* ঋণ গ্রহীতার সংখ্যা - বর্তমান */}
+                    {/* ৫. বর্তমান ঋণী সংখ্যা */}
                     <EditableNumberCell
                       value={row.activeBorrowers || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "activeBorrowers", v) : undefined}
                     />
 
-                    {/* ঋণ গ্রহীতার সংখ্যা - এ সপ্তাহে */}
+                    {/* ৬. এ সপ্তাহে - ঋণ গ্রহীতা */}
                     <EditableNumberCell
                       value={row.thisWeekNewBorrowers || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "thisWeekNewBorrowers", v) : undefined}
                     />
 
-                    {/* ঋণ গ্রহীতার সংখ্যা - খেলাপী */}
+                    {/* ৭. এ সপ্তাহে - মোট খেলাপী সংখ্যা */}
                     <EditableNumberCell
                       value={row.thisWeekDefaulters || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "thisWeekDefaulters", v) : undefined}
                     />
 
-                    {/* ঋণ বিতরণ - গত সপ্তাহ */}
+                    {/* ৮. গত সপ্তাহ পর্যন্ত বিতরণ */}
                     <EditableNumberCell
                       value={row.pastDisbursedPrincipal || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "pastDisbursedPrincipal", v) : undefined}
                     />
 
-                    {/* ঋণ বিতরণ - এ সপ্তাহে */}
+                    {/* ৯. সপ্তাহের শুরুতে বকেয়া - ঋণী সংখ্যা */}
                     <EditableNumberCell
-                      value={row.disbursedThisWeek || 0}
-                      isBold
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "disbursedThisWeek", v) : undefined}
+                      value={row.startOverdueCount || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "startOverdueCount", v) : undefined}
                     />
 
-                    {/* সার্ভিস চার্জ */}
+                    {/* ১০. সপ্তাহের শুরুতে বকেয়া - টাকার পরিমাণ */}
                     <EditableNumberCell
-                      value={row.serviceChargeAssessed || 0}
-                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "serviceChargeAssessed", v) : undefined}
+                      value={row.startOverdueAmount || 0}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "startOverdueAmount", v) : undefined}
                     />
 
-                    {/* প্রারম্ভিক স্থিতি (Clean Single Number, No Subline) */}
+                    {/* ১১. প্রারম্ভিক স্থিতি - আসল */}
                     <EditableNumberCell
-                      value={openCombined}
+                      value={row.openingPrincipal || 0}
                       isBold
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "openingPrincipal", v) : undefined}
                     />
 
-                    {/* চলতি পাওনা (Clean Single Number, No Subline) */}
+                    {/* ১২. প্রারম্ভিক স্থিতি - সুদ */}
                     <EditableNumberCell
-                      value={dueCombined}
+                      value={row.openingInterest || 0}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "openingInterest", v) : undefined}
+                    />
+
+                    {/* ১৩. এ সপ্তাহে পাওনা - আসল */}
+                    <EditableNumberCell
+                      value={row.duePrincipal || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "duePrincipal", v) : undefined}
                     />
 
-                    {/* চলতি আদায় - অগ্রীম */}
+                    {/* ১৪. এ সপ্তাহে পাওনা - সুদ */}
+                    <EditableNumberCell
+                      value={row.dueInterest || 0}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "dueInterest", v) : undefined}
+                    />
+
+                    {/* ১৫. এ সপ্তাহে আদায় - অগ্রীম */}
                     <EditableNumberCell
                       value={row.recoveredAdvance || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "recoveredAdvance", v) : undefined}
                     />
 
-                    {/* চলতি আদায় - বকেয়া */}
+                    {/* ১৬. এ সপ্তাহে আদায় - বকেয়া আদায় */}
                     <EditableNumberCell
                       value={row.recoveredArrear || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "recoveredArrear", v) : undefined}
                     />
 
-                    {/* চলতি আদায় - মোট আদায় */}
+                    {/* ১৭. এ সপ্তাহে আদায় - মোট আদায় */}
                     <EditableNumberCell
                       value={row.recoveredTotal || 0}
                       isBold
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "recoveredTotal", v) : undefined}
                     />
 
-                    {/* সপ্তাহ শেষে স্থিতি (Auto-Calculated Single Number, No Subline) */}
-                    <td className="border border-black px-0.5 py-1.5 text-right font-semibold">
-                      {formatReportMoney(endCombined)}
-                    </td>
+                    {/* ১৮. এ সপ্তাহে বিতরণ */}
+                    <EditableNumberCell
+                      value={row.disbursedThisWeek || 0}
+                      isBold
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "disbursedThisWeek", v) : undefined}
+                    />
 
-                    {/* বকেয়া ঋণী (Auto-Calculated) */}
+                    {/* ১৯. সার্ভিস চার্জ ধার্য্য */}
+                    <EditableNumberCell
+                      value={row.serviceChargeAssessed || 0}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "serviceChargeAssessed", v) : undefined}
+                    />
+
+                    {/* ২০. সপ্তাহ শেষে স্থিতি - আসল */}
+                    <EditableNumberCell
+                      value={row.endingPrincipal || 0}
+                      isBold
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "endingPrincipal", v) : undefined}
+                    />
+
+                    {/* ২১. সপ্তাহ শেষে স্থিতি - সুদ */}
+                    <EditableNumberCell
+                      value={row.endingInterest || 0}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "endingInterest", v) : undefined}
+                    />
+
+                    {/* ২২. সপ্তাহ শেষে বকেয়া - মোট ঋণী */}
                     <td className="border border-black px-0.5 py-1.5 text-center">
                       {row.endingOverdueCount > 0 ? toBanglaDigits(row.endingOverdueCount) : "-"}
                     </td>
 
-                    {/* বকেয়া টাকা (Auto-Calculated) */}
-                    <td className="border border-black px-0.5 py-1.5 text-right">
+                    {/* ২৩. সপ্তাহ শেষে বকেয়া - টাকার পরিমাণ */}
+                    <td className="border border-black px-0.5 py-1.5 text-right font-medium">
                       {row.endingOverdueAmount > 0 ? formatReportMoney(row.endingOverdueAmount) : "-"}
                     </td>
 
-                    {/* পূর্ণ পরিশোধ (চলতি) - সংখ্যা */}
+                    {/* ২৪. পূর্ণ পরিশোধ - এ সপ্তাহে মোট */}
                     <EditableNumberCell
                       value={row.closedThisWeekCount || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "closedThisWeekCount", v) : undefined}
                     />
 
-                    {/* পূর্ণ পরিশোধ (চলতি) - টাকা */}
+                    {/* ২৫. পূর্ণ পরিশোধ - এ সপ্তাহে টাকা */}
                     <EditableNumberCell
                       value={row.closedThisWeekAmount || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "closedThisWeekAmount", v) : undefined}
                     />
 
-                    {/* পূর্ণ পরিশোধ (এ পর্যন্ত) - সংখ্যা */}
+                    {/* ২৬. পূর্ণ পরিশোধ - এ পর্যন্ত মোট */}
                     <EditableNumberCell
                       value={row.closedCumulativeCount || 0}
                       align="center"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "closedCumulativeCount", v) : undefined}
                     />
 
-                    {/* পূর্ণ পরিশোধ (এ পর্যন্ত) - টাকা */}
+                    {/* ২৭. পূর্ণ পরিশোধ - এ পর্যন্ত টাকা */}
                     <EditableNumberCell
                       value={row.closedCumulativeAmount || 0}
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "closedCumulativeAmount", v) : undefined}
@@ -442,7 +499,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
             )}
           </tbody>
           <tfoot>
-            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black h-8">
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black h-8 text-[8.5px]">
               <td colSpan={2} className="border border-black px-1 py-1.5 text-center font-bold">
                 সর্বমোট
               </td>
@@ -462,21 +519,25 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                 {toBanglaDigits(totalThisWeekDefaulters)}
               </td>
               <td className="border border-black px-0.5 py-1.5 text-right">
-                {formatReportMoney(totalPastDisbursedPrincipal)}
+                {formatReportMoney(totalPastDisbursed)}
               </td>
-              <td className="border border-black px-0.5 py-1.5 text-right font-bold">
-                {formatReportMoney(totalDisbursedThisWeek)}
+              <td className="border border-black px-0.5 py-1.5 text-center">
+                {totalStartOverdueCount > 0 ? toBanglaDigits(totalStartOverdueCount) : "-"}
               </td>
               <td className="border border-black px-0.5 py-1.5 text-right">
-                {formatReportMoney(totalServiceChargeAssessed)}
+                {totalStartOverdueAmount > 0 ? formatReportMoney(totalStartOverdueAmount) : "-"}
               </td>
-              {/* Grand Merged প্রারম্ভিক স্থিতি (Clean Single Number) */}
               <td className="border border-black px-0.5 py-1.5 text-right font-bold">
-                {formatReportMoney(totalOpeningCombined)}
+                {formatReportMoney(totalOpeningPrincipal)}
               </td>
-              {/* Grand Merged চলতি পাওনা (Clean Single Number) */}
+              <td className="border border-black px-0.5 py-1.5 text-right">
+                {formatReportMoney(totalOpeningInterest)}
+              </td>
               <td className="border border-black px-0.5 py-1.5 text-right font-bold">
-                {formatReportMoney(totalDueCombined)}
+                {formatReportMoney(totalDuePrincipal)}
+              </td>
+              <td className="border border-black px-0.5 py-1.5 text-right">
+                {formatReportMoney(totalDueInterest)}
               </td>
               <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalRecoveredAdvance)}
@@ -487,65 +548,60 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
               <td className="border border-black px-0.5 py-1.5 text-right font-extrabold">
                 {formatReportMoney(totalRecoveredTotal)}
               </td>
-              {/* Grand Merged সপ্তাহ শেষে স্থিতি (Clean Single Number) */}
               <td className="border border-black px-0.5 py-1.5 text-right font-bold">
-                {formatReportMoney(totalEndingCombined)}
-              </td>
-              <td className="border border-black px-0.5 py-1.5 text-center">
-                {toBanglaDigits(totalEndingOverdueCount)}
+                {formatReportMoney(totalDisbursedThisWeek)}
               </td>
               <td className="border border-black px-0.5 py-1.5 text-right">
-                {formatReportMoney(totalEndingOverdueAmount)}
+                {formatReportMoney(totalServiceCharge)}
               </td>
-              <td className="border border-black px-0.5 py-1.5 text-center">
-                {toBanglaDigits(totalClosedThisWeekCount)}
-              </td>
-              <td className="border border-black px-0.5 py-1.5 text-right">
-                {formatReportMoney(totalClosedThisWeekAmount)}
-              </td>
-              <td className="border border-black px-0.5 py-1.5 text-center">
-                {toBanglaDigits(totalClosedCumulativeCount)}
+              <td className="border border-black px-0.5 py-1.5 text-right font-bold">
+                {formatReportMoney(totalEndingPrincipal)}
               </td>
               <td className="border border-black px-0.5 py-1.5 text-right">
-                {formatReportMoney(totalClosedCumulativeAmount)}
+                {formatReportMoney(totalEndingInterest)}
+              </td>
+              <td className="border border-black px-0.5 py-1.5 text-center">
+                {totalEndingOverdueCount > 0 ? toBanglaDigits(totalEndingOverdueCount) : "-"}
+              </td>
+              <td className="border border-black px-0.5 py-1.5 text-right">
+                {totalEndingOverdueAmount > 0 ? formatReportMoney(totalEndingOverdueAmount) : "-"}
+              </td>
+              <td className="border border-black px-0.5 py-1.5 text-center">
+                {totalClosedThisWeekCount > 0 ? toBanglaDigits(totalClosedThisWeekCount) : "-"}
+              </td>
+              <td className="border border-black px-0.5 py-1.5 text-right">
+                {totalClosedThisWeekAmount > 0 ? formatReportMoney(totalClosedThisWeekAmount) : "-"}
+              </td>
+              <td className="border border-black px-0.5 py-1.5 text-center">
+                {totalClosedCumulativeCount > 0 ? toBanglaDigits(totalClosedCumulativeCount) : "-"}
+              </td>
+              <td className="border border-black px-0.5 py-1.5 text-right">
+                {totalClosedCumulativeAmount > 0 ? formatReportMoney(totalClosedCumulativeAmount) : "-"}
               </td>
             </tr>
           </tfoot>
         </table>
       </div>
 
-      {/* Screen Controls: Add Row & Quick Tips */}
+      {/* Row Adder Button */}
       {onAddRow && (
         <div className="no-print mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-black/20 pt-2 text-xs">
           <button
             onClick={onAddRow}
-            className="flex items-center gap-1.5 px-3 py-1 bg-black text-white font-bold hover:bg-slate-800 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white hover:bg-neutral-800 rounded font-medium transition-all"
           >
-            <Plus className="w-3.5 h-3.5" />
             <span>+ নতুন সমিতি / সারি যোগ করুন</span>
           </button>
-          <div className="text-[11px] text-black">
-            💡 <em>যেকোনো ঘরে ক্লিক করে সংখ্যা লিখুন (স্বয়ংক্রিয় হিসাব সম্পন্ন হবে)</em>
-          </div>
         </div>
       )}
 
-      {/* Signature Section */}
-      <div className="mt-6 pt-4 grid grid-cols-3 gap-4 text-center text-xs text-black">
-        <div>
-          <div className="border-t border-black w-36 mx-auto pt-1 font-bold">
-            প্রতিবেদন প্রস্তুতকারী
-          </div>
+      {/* 1:1 Signatures Matching Original Image */}
+      <div className="mt-8 pt-4 flex justify-between items-center text-xs text-black px-4">
+        <div className="border-t border-black pt-1 w-44 text-center font-bold">
+          প্রতিবেদন প্রস্তুতকারী
         </div>
-        <div>
-          <div className="border-t border-black w-36 mx-auto pt-1 font-bold">
-            হিসাব রক্ষকের স্বাক্ষর
-          </div>
-        </div>
-        <div>
-          <div className="border-t border-black w-36 mx-auto pt-1 font-bold">
-            শাখা ব্যবস্থাপকের স্বাক্ষর
-          </div>
+        <div className="border-t border-black pt-1 w-44 text-center font-bold">
+          {toBanglaDigits(managerName)}
         </div>
       </div>
     </div>

@@ -52,7 +52,7 @@ const EditableNumberCell: React.FC<{
     : "-";
 
   return (
-    <td className={`border border-black px-2 py-1.5 text-${align} ${isBold ? "font-bold" : ""} ${className}`}>
+    <td className={`border border-black px-1 py-1.5 text-${align} ${isBold ? "font-bold" : ""} ${className}`}>
       {onChange ? (
         <>
           <input
@@ -74,27 +74,98 @@ const EditableNumberCell: React.FC<{
   );
 };
 
+// Inline Editable Text Cell Component
+const EditableTextCell: React.FC<{
+  value: string;
+  onChange?: (val: string) => void;
+  className?: string;
+  title?: string;
+}> = ({ value, onChange, className = "", title = "" }) => {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(toBanglaDigits(value));
+
+  useEffect(() => {
+    if (!editing) {
+      setText(toBanglaDigits(value));
+    }
+  }, [value, editing]);
+
+  const handleFocus = () => {
+    setText(toBanglaDigits(value));
+    setEditing(true);
+  };
+
+  const handleBlur = () => {
+    setEditing(false);
+    const converted = toBanglaDigits(text);
+    if (onChange && converted !== value) {
+      onChange(converted);
+    }
+  };
+
+  const displayVal = toBanglaDigits(value);
+
+  return (
+    <td className={`border border-black px-1.5 py-1.5 font-medium text-left ${className}`} title={displayVal}>
+      {onChange ? (
+        <>
+          <input
+            type="text"
+            value={editing ? text : displayVal}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onChange={(e) => setText(toBanglaDigits(e.target.value))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+            }}
+            className="w-full text-left bg-transparent border-0 outline-none p-0 text-black hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden truncate"
+          />
+          <span className="hidden print:inline">{displayVal}</span>
+        </>
+      ) : (
+        <span className="truncate">{displayVal}</span>
+      )}
+    </td>
+  );
+};
+
 interface WeeklySavingsReportViewProps {
   rows: WeeklyLoanReportRowData[];
   orgName?: string;
   branchName?: string;
   branchAddress?: string;
+  reportTitle?: string;
   weekRangeText?: string;
   fieldOfficerName?: string;
+  managerName?: string;
+  accountantName?: string;
   onUpdateRowField?: (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => void;
 }
 
 export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = ({
   rows,
-  orgName,
-  branchName = "প্রধান শাখা",
-  branchAddress,
+  orgName = "সমাজ শোভা সংস্থা",
+  branchName = "পাথরাইল শাখা",
+  branchAddress = "পাথরাইল, দেলদুয়ার, টাঙ্গাইল।",
+  reportTitle = "সাপ্তাহিক সভার উপস্থিত সঞ্চয় সংক্রান্ত প্রতিবেদন",
   weekRangeText = "",
   fieldOfficerName = "",
+  managerName = "ব্যবস্থাপক",
+  accountantName = "হিসাব রক্ষক",
   onUpdateRowField,
 }) => {
-  const totalSamity = rows.length;
-  const totalMembers = rows.reduce((s, r) => s + (r.activeBorrowers || 0), 0);
+  // Aggregate sums across all 16 columns
+  const totalSamity = rows.reduce((s, r) => s + (r.samityCount || 1), 0);
+  const totalCumulativeMembers = rows.reduce((s, r) => s + (r.cumulativeBorrowers || 0), 0);
+  const totalNewMembers = rows.reduce((s, r) => s + (r.thisWeekNewBorrowers || 0), 0);
+  const totalLeavingMembers = rows.reduce((s, r) => s + ((r as any).leavingMembers || 0), 0);
+  const totalActiveMembers = rows.reduce((s, r) => s + (r.activeBorrowers || 0), 0);
+  const totalAttendees = rows.reduce((s, r) => s + ((r as any).meetingAttendees || 0), 0);
+  const totalPartialWithdrawers = rows.reduce((s, r) => s + ((r as any).partialWithdrawers || 0), 0);
+  const totalFullWithdrawers = rows.reduce((s, r) => s + ((r as any).fullWithdrawers || 0), 0);
+  const totalSavingsDefaulters = rows.reduce((s, r) => s + ((r as any).savingsDefaulters || 0), 0);
+  const totalActiveSavers = rows.reduce((s, r) => s + ((r as any).activeSavers || 0), 0);
+
   const totalSavingsDeposit = rows.reduce((s, r) => s + (r.savingsCollection || 0), 0);
   const totalSavingsRefund = rows.reduce((s, r) => s + (r.savingsRefund || 0), 0);
   const totalEndingSavings = rows.reduce((s, r) => s + (r.endingSavingsBalance || 0), 0);
@@ -107,52 +178,75 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
 
   return (
     <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
-      <div className="text-center mb-3 pb-2">
-        {orgName && <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>}
+      {/* 1:1 Matching Header with Original Form */}
+      <div className="relative mb-2 pb-1 text-center">
+        {/* Top Left: প্রকল্পের নাম */}
+        <div className="absolute left-0 top-0 text-[11px] font-bold text-black hidden sm:block print:block">
+          প্রকল্পের নাম :
+        </div>
+
+        {/* Top Right: মাসের নাম, তারিখ, সাপ্তাহিক নং */}
+        <div className="absolute right-0 top-0 text-[10px] text-right text-black leading-tight hidden sm:block print:block">
+          <div>মাসের নাম : ....................</div>
+          <div>তারিখ : {weekRangeText ? toBanglaDigits(weekRangeText) : "............ হইতে ............"}</div>
+          <div>সাপ্তাহিক নং : ....................</div>
+        </div>
+
+        {/* Center: সংস্থা, শাখা ও ঠিকানা */}
+        <h1 className="text-base font-bold text-black uppercase tracking-wide">{orgName}</h1>
+        <div className="text-xs font-semibold text-black mt-0.5">{toBanglaDigits(branchAddress)}</div>
         <div className="text-xs font-semibold text-black mt-0.5">{toBanglaDigits(branchName)}</div>
-        {branchAddress && <div className="text-[11px] text-black mt-0.5">{toBanglaDigits(branchAddress)}</div>}
-        {weekRangeText && (
-          <div className="text-[11px] text-black mt-0.5">
-            সময়কাল: <strong>{toBanglaDigits(weekRangeText)}</strong>
-          </div>
-        )}
-        <h2 className="text-sm font-bold text-black mt-1.5">সাপ্তাহিক সঞ্চয় স্থিতি, আদায় ও ফেরত বিবরণী</h2>
-        {fieldOfficerName && !fieldOfficerName.includes("সকল মাঠ কর্মকর্তা") && (
-          <div className="text-[11px] text-black mt-0.5">
-            <span>দায়িত্বপ্রাপ্ত: <strong>{toBanglaDigits(fieldOfficerName)}</strong></span>
-          </div>
-        )}
+        <h2 className="text-sm font-bold text-black mt-1 uppercase tracking-wide">{toBanglaDigits(reportTitle)}</h2>
       </div>
 
+      {/* 16-Column Official Table Matching 1:1 with Original Form */}
       <div className="w-full overflow-hidden">
-        <table className="table-fixed w-full border-collapse border border-black text-xs text-left bg-[#FAF7F2] print:bg-white text-black">
+        <table className="table-fixed w-full border-collapse border border-black text-[9px] leading-tight text-black bg-[#FAF7F2] print:bg-white">
           <colgroup>
-            <col style={{ width: "5%" }} />   {/* ক্রমিক */}
-            <col style={{ width: "25%" }} />  {/* সমিতির নাম */}
-            <col style={{ width: "10%" }} />  {/* সদস্য */}
-            <col style={{ width: "15%" }} />  {/* প্রারম্ভিক সঞ্চয় */}
-            <col style={{ width: "15%" }} />  {/* চলতি আদায় */}
-            <col style={{ width: "15%" }} />  {/* চলতি ফেরত */}
-            <col style={{ width: "15%" }} />  {/* সমাপনী সঞ্চয় */}
+            <col style={{ width: "3.5%" }} />   {/* ১. নং */}
+            <col style={{ width: "13.5%" }} />  {/* ২. সমিতির/কর্মীর নাম ও নম্বর */}
+            <col style={{ width: "4.0%" }} />   {/* ৩. সমিতি সংখ্যা */}
+            <col style={{ width: "5.5%" }} />   {/* ৪. এ পর্যন্ত সদস্য */}
+            <col style={{ width: "5.5%" }} />   {/* ৫. যোগদানকারী (নতুন) */}
+            <col style={{ width: "5.0%" }} />   {/* ৬. দল ত্যাগকারী */}
+            <col style={{ width: "5.5%" }} />   {/* ৭. বর্তমান সদস্য */}
+            <col style={{ width: "6.5%" }} />   {/* ৮. সাপ্তাহিক সভায় উপস্থিত */}
+            <col style={{ width: "6.5%" }} />   {/* ৯. আংশিক উত্তোলনকারী */}
+            <col style={{ width: "6.0%" }} />   {/* ১০. উত্তোলন কারী */}
+            <col style={{ width: "5.5%" }} />   {/* ১১. সঞ্চয় খেলাপী */}
+            <col style={{ width: "6.5%" }} />   {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
+            <col style={{ width: "8.5%" }} />   {/* ১৩. প্রারম্ভিক স্থিতি */}
+            <col style={{ width: "8.5%" }} />   {/* ১৪. এ সপ্তাহে জমা */}
+            <col style={{ width: "8.0%" }} />   {/* ১৫. উত্তোলন */}
+            <col style={{ width: "8.0%" }} />   {/* ১৬. সপ্তাহ শেষে স্থিতি */}
           </colgroup>
           <thead>
-            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-b border-black text-center">
-              <th className="border border-black px-2 py-1.5 w-12 text-center">ক্রমিক</th>
-              <th className="border border-black px-3 py-1.5 text-left">সমিতির নাম ও কোড</th>
-              <th className="border border-black px-2 py-1.5 text-center">সদস্য</th>
-              <th className="border border-black px-3 py-1.5 text-right">প্রারম্ভিক সঞ্চয় (৳)</th>
-              <th className="border border-black px-3 py-1.5 text-right">চলতি আদায় (৳)</th>
-              <th className="border border-black px-3 py-1.5 text-right">চলতি ফেরত (৳)</th>
-              <th className="border border-black px-3 py-1.5 text-right">সমাপনী স্থিতি (৳)</th>
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-b border-black text-center h-8">
+              <th className="border border-black px-1 py-1">নং</th>
+              <th className="border border-black px-1.5 py-1 text-left">সমিতির/কর্মীর নাম ও নম্বর</th>
+              <th className="border border-black px-1 py-1">সমিতি সংখ্যা</th>
+              <th className="border border-black px-1 py-1">এ পর্যন্ত সদস্য</th>
+              <th className="border border-black px-1 py-1">যোগদানকারী (নতুন)</th>
+              <th className="border border-black px-1 py-1">দল ত্যাগকারী</th>
+              <th className="border border-black px-1 py-1">বর্তমান সদস্য</th>
+              <th className="border border-black px-1 py-1">সাপ্তাহিক সভায় উপস্থিত</th>
+              <th className="border border-black px-1 py-1">আংশিক উত্তোলনকারী</th>
+              <th className="border border-black px-1 py-1">উত্তোলন কারী</th>
+              <th className="border border-black px-1 py-1">সঞ্চয় খেলাপী</th>
+              <th className="border border-black px-1 py-1">এ সপ্তাহে সঞ্চয়কারী</th>
+              <th className="border border-black px-1 py-1">প্রারম্ভিক স্থিতি</th>
+              <th className="border border-black px-1 py-1">এ সপ্তাহে জমা</th>
+              <th className="border border-black px-1 py-1">উত্তোলন</th>
+              <th className="border border-black px-1 py-1">সপ্তাহ শেষে স্থিতি</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="border border-black py-8 text-center text-black">
+                <td colSpan={16} className="border border-black py-8 text-center text-black">
                   <p className="font-bold text-xs text-black">কোনো সঞ্চয় সমিতির তথ্য নেই (খালি শিট)</p>
                   <p className="text-[10px] text-black mt-0.5">
-                    উপরের &apos;+ কর্মকর্তা যোগ&apos; বাটন থেকে কর্মকর্তা ও সমিতি যোগ করুন।
+                    ঋণ বিবরণী থেকে অথবা এডিটর থেকে সমিতি যোগ করুন।
                   </p>
                 </td>
               </tr>
@@ -164,42 +258,109 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                 const opening = ending > 0 ? Math.max(0, ending - deposit + refund) : 0;
 
                 return (
-                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 h-8">
-                    <td className="border border-black px-2 py-1.5 text-center font-medium">
+                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 h-7">
+                    {/* ১. নং */}
+                    <td className="border border-black px-1 py-1.5 text-center font-medium">
                       {toBanglaDigits(idx + 1)}
                     </td>
-                    <td className="border border-black px-3 py-1.5 font-medium truncate text-left" title={toBanglaDigits(row.samityOrOfficerName)}>
-                      {toBanglaDigits(row.samityOrOfficerName)}
-                    </td>
-                    
-                    {/* সদস্য সংখ্যা */}
+
+                    {/* ২. সমিতির/কর্মীর নাম ও নম্বর */}
+                    <EditableTextCell
+                      value={row.samityOrOfficerName}
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "samityOrOfficerName", v) : undefined}
+                      title={row.samityOrOfficerName}
+                    />
+
+                    {/* ৩. সমিতি সংখ্যা */}
+                    <EditableNumberCell
+                      value={row.samityCount || 1}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "samityCount", v) : undefined}
+                    />
+
+                    {/* ৪. এ পর্যন্ত সদস্য */}
+                    <EditableNumberCell
+                      value={row.cumulativeBorrowers || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "cumulativeBorrowers", v) : undefined}
+                    />
+
+                    {/* ৫. যোগদানকারী (নতুন) */}
+                    <EditableNumberCell
+                      value={row.thisWeekNewBorrowers || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "thisWeekNewBorrowers", v) : undefined}
+                    />
+
+                    {/* ৬. দল ত্যাগকারী */}
+                    <EditableNumberCell
+                      value={(row as any).leavingMembers || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "leavingMembers" as any, v) : undefined}
+                    />
+
+                    {/* ৭. বর্তমান সদস্য */}
                     <EditableNumberCell
                       value={row.activeBorrowers || 0}
                       align="center"
+                      isBold
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "activeBorrowers", v) : undefined}
                     />
 
-                    {/* প্রারম্ভিক সঞ্চয় */}
-                    <td className="border border-black px-3 py-1.5 text-right font-medium">
+                    {/* ৮. সাপ্তাহিক সভায় উপস্থিত */}
+                    <EditableNumberCell
+                      value={(row as any).meetingAttendees || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "meetingAttendees" as any, v) : undefined}
+                    />
+
+                    {/* ৯. আংশিক উত্তোলনকারী */}
+                    <EditableNumberCell
+                      value={(row as any).partialWithdrawers || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "partialWithdrawers" as any, v) : undefined}
+                    />
+
+                    {/* ১০. উত্তোলন কারী */}
+                    <EditableNumberCell
+                      value={(row as any).fullWithdrawers || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "fullWithdrawers" as any, v) : undefined}
+                    />
+
+                    {/* ১১. সঞ্চয় খেলাপী */}
+                    <EditableNumberCell
+                      value={(row as any).savingsDefaulters || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsDefaulters" as any, v) : undefined}
+                    />
+
+                    {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
+                    <EditableNumberCell
+                      value={(row as any).activeSavers || 0}
+                      align="center"
+                      onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "activeSavers" as any, v) : undefined}
+                    />
+
+                    {/* ১৩. প্রারম্ভিক স্থিতি */}
+                    <td className="border border-black px-1.5 py-1.5 text-right font-medium">
                       {opening > 0 ? formatReportMoney(opening) : "-"}
                     </td>
 
-                    {/* চলতি আদায় */}
+                    {/* ১৪. এ সপ্তাহে জমা */}
                     <EditableNumberCell
                       value={deposit}
-                      prefix="+"
                       isBold
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsCollection", v) : undefined}
                     />
 
-                    {/* চলতি ফেরত */}
+                    {/* ১৫. উত্তোলন */}
                     <EditableNumberCell
                       value={refund}
-                      prefix="-"
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "savingsRefund", v) : undefined}
                     />
 
-                    {/* সমাপনী সঞ্চয় */}
+                    {/* ১৬. সপ্তাহ শেষে স্থিতি */}
                     <EditableNumberCell
                       value={ending}
                       isBold
@@ -212,29 +373,69 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
           </tbody>
           {rows.length > 0 && (
             <tfoot>
-              <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black text-xs">
-                <td colSpan={2} className="border border-black px-3 py-1.5 text-center font-bold">
+              <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black text-[9px] h-8">
+                <td colSpan={2} className="border border-black px-2 py-1.5 text-center font-bold">
                   সর্বমোট
                 </td>
-                <td className="border border-black px-2 py-1.5 text-center">
-                  {totalMembers > 0 ? toBanglaDigits(Math.round(totalMembers)) : "০"}
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {toBanglaDigits(totalSamity)}
                 </td>
-                <td className="border border-black px-3 py-1.5 text-right">
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalCumulativeMembers > 0 ? toBanglaDigits(totalCumulativeMembers) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalNewMembers > 0 ? toBanglaDigits(totalNewMembers) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalLeavingMembers > 0 ? toBanglaDigits(totalLeavingMembers) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center font-bold">
+                  {totalActiveMembers > 0 ? toBanglaDigits(totalActiveMembers) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalAttendees > 0 ? toBanglaDigits(totalAttendees) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalPartialWithdrawers > 0 ? toBanglaDigits(totalPartialWithdrawers) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalFullWithdrawers > 0 ? toBanglaDigits(totalFullWithdrawers) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalSavingsDefaulters > 0 ? toBanglaDigits(totalSavingsDefaulters) : "-"}
+                </td>
+                <td className="border border-black px-1 py-1.5 text-center">
+                  {totalActiveSavers > 0 ? toBanglaDigits(totalActiveSavers) : "-"}
+                </td>
+                <td className="border border-black px-1.5 py-1.5 text-right font-medium">
                   {formatReportMoney(totalOpeningSavings)}
                 </td>
-                <td className="border border-black px-3 py-1.5 text-right font-bold">
-                  {totalSavingsDeposit > 0 ? `+${formatReportMoney(totalSavingsDeposit)}` : "০"}
+                <td className="border border-black px-1.5 py-1.5 text-right font-bold">
+                  {formatReportMoney(totalSavingsDeposit)}
                 </td>
-                <td className="border border-black px-3 py-1.5 text-right">
-                  {totalSavingsRefund > 0 ? `-${formatReportMoney(totalSavingsRefund)}` : "০"}
+                <td className="border border-black px-1.5 py-1.5 text-right">
+                  {formatReportMoney(totalSavingsRefund)}
                 </td>
-                <td className="border border-black px-3 py-1.5 text-right font-bold">
+                <td className="border border-black px-1.5 py-1.5 text-right font-bold">
                   {formatReportMoney(totalEndingSavings)}
                 </td>
               </tr>
             </tfoot>
           )}
         </table>
+      </div>
+
+      {/* 1:1 Signatures Matching Original Image */}
+      <div className="mt-8 pt-4 flex justify-between items-center text-xs text-black px-6">
+        <div className="border-t border-black pt-1 w-44 text-center font-bold">
+          প্রতিবেদন প্রস্তুতকারী
+        </div>
+        <div className="border-t border-black pt-1 w-44 text-center font-bold">
+          {toBanglaDigits(accountantName)}
+        </div>
+        <div className="border-t border-black pt-1 w-44 text-center font-bold">
+          {toBanglaDigits(managerName)}
+        </div>
       </div>
     </div>
   );
