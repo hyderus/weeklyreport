@@ -118,6 +118,11 @@ export default function WeeklyReportHomePage() {
           }));
         }
       }
+
+      const savedHeaders = localStorage.getItem("mfi_weekly_header_settings");
+      if (savedHeaders) {
+        setHeaderSettings(JSON.parse(savedHeaders));
+      }
     } catch (e) {
       console.error(e);
     }
@@ -345,10 +350,50 @@ export default function WeeklyReportHomePage() {
   const [monthIndex, setMonthIndex] = useState<number>(now.getMonth());
   const [weekNo, setWeekNo] = useState<number>(4); // Week 4
 
+  // Header settings for project name, month, date range, and week number
+  const [headerSettings, setHeaderSettings] = useState({
+    projectName: "জাগরণ (সাধারণ ঋণ)",
+    monthName: "নভেম্বর",
+    dateRange: "২২/১১/২০২৬ হতে ২৮/১১/২০২৬",
+    weekNumber: "৪র্থ সপ্তাহ",
+  });
+
+  const handleUpdateHeaderField = (field: string, val: string) => {
+    setHeaderSettings((prev) => {
+      const updated = { ...prev, [field]: val };
+      try {
+        localStorage.setItem("mfi_weekly_header_settings", JSON.stringify(updated));
+      } catch (e) {
+        console.error(e);
+      }
+      return updated;
+    });
+  };
+
   // Compute date range
   const weekRange = useMemo(() => {
     return getAutomaticWeekRange(year, monthIndex, weekNo);
   }, [year, monthIndex, weekNo]);
+
+  // Keep header default fields in sync when navbar selectors change
+  useEffect(() => {
+    const weekText =
+      weekNo === 1
+        ? "১ম সপ্তাহ"
+        : weekNo === 2
+        ? "২য় সপ্তাহ"
+        : weekNo === 3
+        ? "৩য় সপ্তাহ"
+        : weekNo === 4
+        ? "৪র্থ সপ্তাহ"
+        : "৫ম সপ্তাহ";
+    setHeaderSettings((prev) => ({
+      ...prev,
+      monthName: BANGLA_MONTHS[monthIndex] || prev.monthName,
+      dateRange: weekRange.dateRangeBangla || prev.dateRange,
+      weekNumber: weekText,
+    }));
+  }, [monthIndex, weekNo, weekRange.dateRangeBangla]);
 
   // Consolidate reports across all officers
   const consolidated = useMemo(() => {
@@ -600,7 +645,11 @@ export default function WeeklyReportHomePage() {
               orgName={branchInfo.orgName}
               branchName={branchInfo.branchName}
               branchAddress={branchInfo.branchAddress}
-              weekRangeText={weekRange.dateRangeBangla}
+              weekRangeText={headerSettings.dateRange || weekRange.dateRangeBangla}
+              projectName={headerSettings.projectName}
+              monthName={headerSettings.monthName}
+              weekNumberText={headerSettings.weekNumber}
+              onUpdateHeaderField={handleUpdateHeaderField}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
               managerName={branchInfo.managerName}
               onUpdateRowField={handleUpdateRowField}
@@ -615,7 +664,11 @@ export default function WeeklyReportHomePage() {
               orgName={branchInfo.orgName}
               branchName={branchInfo.branchName}
               branchAddress={branchInfo.branchAddress}
-              weekRangeText={weekRange.dateRangeBangla}
+              weekRangeText={headerSettings.dateRange || weekRange.dateRangeBangla}
+              projectName={headerSettings.projectName}
+              monthName={headerSettings.monthName}
+              weekNumberText={headerSettings.weekNumber}
+              onUpdateHeaderField={handleUpdateHeaderField}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
               managerName={branchInfo.managerName}
               accountantName={branchInfo.accountantName}

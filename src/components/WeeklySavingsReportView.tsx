@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { WeeklyLoanReportRowData } from "@/lib/report-engine";
-import { formatReportMoney, toBanglaDigits, toEnglishDigits } from "@/lib/date-utils";
+import { formatReportMoney, toBanglaDigits, toEnglishDigits, BANGLA_MONTHS } from "@/lib/date-utils";
 
 // Inline Editable Number Cell Component
 const EditableNumberCell: React.FC<{
@@ -139,6 +139,10 @@ interface WeeklySavingsReportViewProps {
   fieldOfficerName?: string;
   managerName?: string;
   accountantName?: string;
+  projectName?: string;
+  monthName?: string;
+  weekNumberText?: string;
+  onUpdateHeaderField?: (field: string, val: string) => void;
   onUpdateRowField?: (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => void;
 }
 
@@ -152,8 +156,33 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   fieldOfficerName = "",
   managerName = "ব্যবস্থাপক",
   accountantName = "হিসাব রক্ষক",
+  projectName = "জাগরণ (সাধারণ সঞ্চয়)",
+  monthName = "নভেম্বর",
+  weekNumberText = "৪র্থ সপ্তাহ",
+  onUpdateHeaderField,
   onUpdateRowField,
 }) => {
+  // Local header edit states
+  const [localProjectName, setLocalProjectName] = useState(projectName);
+  const [localMonthName, setLocalMonthName] = useState(monthName);
+  const [localDateRange, setLocalDateRange] = useState(weekRangeText || "২২/১১/২০২৬ হতে ২৮/১১/২০২৬");
+  const [localWeekNumber, setLocalWeekNumber] = useState(weekNumberText);
+
+  useEffect(() => {
+    if (projectName) setLocalProjectName(projectName);
+  }, [projectName]);
+
+  useEffect(() => {
+    if (monthName) setLocalMonthName(monthName);
+  }, [monthName]);
+
+  useEffect(() => {
+    if (weekRangeText) setLocalDateRange(toBanglaDigits(weekRangeText));
+  }, [weekRangeText]);
+
+  useEffect(() => {
+    if (weekNumberText) setLocalWeekNumber(weekNumberText);
+  }, [weekNumberText]);
   // Aggregate sums across all 16 columns
   const totalSamity = rows.reduce((s, r) => s + (r.samityCount || 1), 0);
   const totalCumulativeMembers = rows.reduce((s, r) => s + (r.cumulativeBorrowers || 0), 0);
@@ -180,16 +209,113 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
     <div className="bg-[#FAF7F2] print:bg-white text-black border border-black print:border-none p-3 print:p-0 w-full report-outer-box">
       {/* 1:1 Matching Header with Original Form */}
       <div className="relative mb-2 pb-1 text-center">
-        {/* Top Left: প্রকল্পের নাম */}
-        <div className="absolute left-0 top-0 text-[11px] font-bold text-black hidden sm:block print:block">
-          প্রকল্পের নাম :
+        {/* Top Left: প্রকল্পের নাম (Selectable & Writable) */}
+        <div className="absolute left-0 top-0 text-[11px] font-bold text-black flex items-center gap-1 z-10 hidden sm:flex print:flex">
+          <span className="whitespace-nowrap">প্রকল্পের নাম :</span>
+          <input
+            list="savings-project-options"
+            value={localProjectName}
+            onChange={(e) => {
+              setLocalProjectName(e.target.value);
+              onUpdateHeaderField?.("projectName", e.target.value);
+            }}
+            placeholder="প্রকল্প লিখুন বা বাছুন"
+            className="bg-transparent border-b border-black/40 focus:border-black outline-none px-1 py-0.5 text-[11px] font-bold text-black w-44 hover:bg-black/5 focus:bg-white print:hidden transition-colors"
+          />
+          <datalist id="savings-project-options">
+            <option value="জাগরণ (সাধারণ সঞ্চয়)" />
+            <option value="অগ্রসর (ক্ষুদ্র উদ্যোগ সঞ্চয়)" />
+            <option value="বুনিয়াদ (দরিদ্র সঞ্চয়)" />
+            <option value="সূফলা (কৃষি সঞ্চয়)" />
+            <option value="ঐচ্ছিক সঞ্চয়" />
+            <option value="মেয়াদী সঞ্চয়" />
+            <option value="সকল সঞ্চয় প্রকল্প" />
+          </datalist>
+          <span className="hidden print:inline font-bold text-[11px] ml-1">
+            {localProjectName || "...................................."}
+          </span>
         </div>
 
-        {/* Top Right: মাসের নাম, তারিখ, সাপ্তাহিক নং */}
-        <div className="absolute right-0 top-0 text-[10px] text-right text-black leading-tight hidden sm:block print:block">
-          <div>মাসের নাম : ....................</div>
-          <div>তারিখ : {weekRangeText ? toBanglaDigits(weekRangeText) : "............ হইতে ............"}</div>
-          <div>সাপ্তাহিক নং : ....................</div>
+        {/* Top Right: মাসের নাম, তারিখ, সাপ্তাহিক নং (Selectable & Writable) */}
+        <div className="absolute right-0 top-0 text-[10px] text-right text-black leading-tight z-10 hidden sm:block print:block">
+          {/* মাসের নাম */}
+          <div className="flex items-center justify-end gap-1 mb-0.5">
+            <span className="whitespace-nowrap font-semibold">মাসের নাম :</span>
+            <input
+              list="savings-month-options"
+              value={localMonthName}
+              onChange={(e) => {
+                setLocalMonthName(e.target.value);
+                onUpdateHeaderField?.("monthName", e.target.value);
+              }}
+              placeholder="মাস লিখুন বা বাছুন"
+              className="bg-transparent border-b border-black/40 focus:border-black outline-none px-1 py-0 text-[10px] text-right font-medium text-black w-28 hover:bg-black/5 focus:bg-white print:hidden transition-colors"
+            />
+            <datalist id="savings-month-options">
+              {BANGLA_MONTHS.map((m) => (
+                <option key={m} value={m} />
+              ))}
+              <option value="কার্তিক" />
+              <option value="অগ্রহায়ণ" />
+              <option value="পৌষ" />
+              <option value="মাঘ" />
+              <option value="ফাল্গুন" />
+              <option value="চৈত্র" />
+              <option value="বৈশাখ" />
+              <option value="জ্যৈষ্ঠ" />
+              <option value="আষাঢ়" />
+              <option value="শ্রাবণ" />
+              <option value="ভাদ্র" />
+              <option value="আশ্বিন" />
+            </datalist>
+            <span className="hidden print:inline font-medium ml-1">
+              {localMonthName || "...................."}
+            </span>
+          </div>
+
+          {/* তারিখ */}
+          <div className="flex items-center justify-end gap-1 mb-0.5">
+            <span className="whitespace-nowrap font-semibold">তারিখ :</span>
+            <input
+              type="text"
+              value={localDateRange}
+              onChange={(e) => {
+                const bVal = toBanglaDigits(e.target.value);
+                setLocalDateRange(bVal);
+                onUpdateHeaderField?.("dateRange", bVal);
+              }}
+              placeholder="তারিখ লিখুন"
+              className="bg-transparent border-b border-black/40 focus:border-black outline-none px-1 py-0 text-[10px] text-right font-medium text-black w-36 hover:bg-black/5 focus:bg-white print:hidden transition-colors"
+            />
+            <span className="hidden print:inline font-medium ml-1">
+              {toBanglaDigits(localDateRange) || "............ হইতে ............"}
+            </span>
+          </div>
+
+          {/* সাপ্তাহিক নং */}
+          <div className="flex items-center justify-end gap-1">
+            <span className="whitespace-nowrap font-semibold">সাপ্তাহিক নং :</span>
+            <input
+              list="savings-week-options"
+              value={localWeekNumber}
+              onChange={(e) => {
+                setLocalWeekNumber(e.target.value);
+                onUpdateHeaderField?.("weekNumber", e.target.value);
+              }}
+              placeholder="সপ্তাহ লিখুন বা বাছুন"
+              className="bg-transparent border-b border-black/40 focus:border-black outline-none px-1 py-0 text-[10px] text-right font-medium text-black w-24 hover:bg-black/5 focus:bg-white print:hidden transition-colors"
+            />
+            <datalist id="savings-week-options">
+              <option value="১ম সপ্তাহ" />
+              <option value="২য় সপ্তাহ" />
+              <option value="৩য় সপ্তাহ" />
+              <option value="৪র্থ সপ্তাহ" />
+              <option value="৫ম সপ্তাহ" />
+            </datalist>
+            <span className="hidden print:inline font-medium ml-1">
+              {localWeekNumber || "...................."}
+            </span>
+          </div>
         </div>
 
         {/* Center: সংস্থা, শাখা ও ঠিকানা */}
