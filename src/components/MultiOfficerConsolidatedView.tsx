@@ -32,165 +32,153 @@ export const MultiOfficerConsolidatedView: React.FC<MultiOfficerConsolidatedProp
   const { officers, grandTotal } = consolidatedData;
 
   return (
-    <div className="space-y-6">
-      {/* Top KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>মাঠ কর্মকর্তা</span>
-            <Users className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-slate-800 tracking-tight">
+    <div className="space-y-4 bg-white text-black">
+      {/* Top KPI Cards (Black text, white bg, thin clean borders) */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div className="bg-white p-3 rounded-lg border border-black flex flex-col justify-between">
+          <div className="text-black text-xs font-semibold">মাঠ কর্মকর্তা</div>
+          <div className="mt-1 flex items-baseline gap-1">
+            <span className="text-xl font-bold text-black">
               {toBanglaDigits(grandTotal.totalOfficers)}
             </span>
-            <span className="text-xs text-slate-500">জন</span>
+            <span className="text-xs text-black">জন</span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[10px] text-black mt-0.5">
             মোট {toBanglaDigits(grandTotal.samityCount)} টি সমিতি
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>সক্রিয় ঋণী সংখ্যা</span>
-            <Users className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-emerald-700 tracking-tight">
+        <div className="bg-white p-3 rounded-lg border border-black flex flex-col justify-between">
+          <div className="text-black text-xs font-semibold">সক্রিয় ঋণী সংখ্যা</div>
+          <div className="mt-1 flex items-baseline gap-1">
+            <span className="text-xl font-bold text-black">
               {toBanglaDigits(grandTotal.activeBorrowers)}
             </span>
-            <span className="text-xs text-slate-500">জন</span>
+            <span className="text-xs text-black">জন</span>
           </div>
-          <div className="text-[11px] text-emerald-600 font-medium mt-1">
+          <div className="text-[10px] text-black mt-0.5">
             + {toBanglaDigits(grandTotal.newBorrowersThisWeek)} জন নতুন ঋণী
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>এ সপ্তাহে ঋণ বিতরণ</span>
-            <ArrowUpRight className="w-4 h-4 text-indigo-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-xs text-slate-400">৳</span>
-            <span className="text-xl font-bold text-indigo-700 tracking-tight">
+        <div className="bg-white p-3 rounded-lg border border-black flex flex-col justify-between">
+          <div className="text-black text-xs font-semibold">এ সপ্তাহে ঋণ বিতরণ</div>
+          <div className="mt-1 flex items-baseline gap-1">
+            <span className="text-xs text-black">৳</span>
+            <span className="text-lg font-bold text-black">
               {formatReportMoney(grandTotal.disbursedThisWeek)}
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[10px] text-black mt-0.5">
             ধার্য্য: ৳{formatReportMoney(grandTotal.serviceChargeAssessed)}
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>চলতি সপ্তাহের পাওনা</span>
-            <Wallet className="w-4 h-4 text-amber-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-xs text-slate-400">৳</span>
-            <span className="text-xl font-bold text-amber-700 tracking-tight">
+        <div className="bg-white p-3 rounded-lg border border-black flex flex-col justify-between">
+          <div className="text-black text-xs font-semibold">চলতি সপ্তাহের পাওনা</div>
+          <div className="mt-1 flex items-baseline gap-1">
+            <span className="text-xs text-black">৳</span>
+            <span className="text-lg font-bold text-black">
               {formatReportMoney(grandTotal.totalDue)}
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[10px] text-black mt-0.5">
             আসল: ৳{formatReportMoney(grandTotal.duePrincipal)} | সুদ: ৳{formatReportMoney(grandTotal.dueInterest)}
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>চলতি সপ্তাহের মোট আদায়</span>
-            <CheckCircle2 className="w-4 h-4 text-teal-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-xs text-slate-400">৳</span>
-            <span className="text-xl font-bold text-teal-700 tracking-tight">
+        <div className="bg-white p-3 rounded-lg border border-black flex flex-col justify-between">
+          <div className="text-black text-xs font-semibold">চলতি সপ্তাহের মোট আদায়</div>
+          <div className="mt-1 flex items-baseline gap-1">
+            <span className="text-xs text-black">৳</span>
+            <span className="text-lg font-bold text-black">
               {formatReportMoney(grandTotal.totalRecovered)}
             </span>
           </div>
-          <div className="text-[11px] font-semibold text-teal-600 mt-1 flex items-center gap-1">
-            <BadgePercent className="w-3 h-3" />
+          <div className="text-[10px] font-bold text-black mt-0.5">
             আদায় হার {toBanglaDigits(grandTotal.recoveryRatePercent)}%
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>সপ্তাহ শেষে বকেয়া</span>
-            <AlertCircle className="w-4 h-4 text-rose-600" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-xs text-slate-400">৳</span>
-            <span className="text-xl font-bold text-rose-700 tracking-tight">
+        <div className="bg-white p-3 rounded-lg border border-black flex flex-col justify-between">
+          <div className="text-black text-xs font-semibold">সপ্তাহ শেষে বকেয়া</div>
+          <div className="mt-1 flex items-baseline gap-1">
+            <span className="text-xs text-black">৳</span>
+            <span className="text-lg font-bold text-black">
               {formatReportMoney(grandTotal.overdueAmount)}
             </span>
           </div>
-          <div className="text-[11px] text-rose-500 mt-1">
+          <div className="text-[10px] text-black mt-0.5">
             খেলাপী: {toBanglaDigits(grandTotal.overdueDefaultersCount)} জন
           </div>
         </div>
       </div>
 
-      {/* Multi-Officer Comparative Summary Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      {/* Multi-Officer Comparative Summary Table (Clean Black & White, Table-Fixed, No Sideways Scroll) */}
+      <div className="bg-white border border-black overflow-hidden">
+        <div className="px-3 py-2 bg-white border-b border-black flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-slate-800">
+            <h3 className="text-xs sm:text-sm font-bold text-black">
               কর্মকর্তাভিত্তিক তুলনামূলক সমন্বিত পারফরম্যান্স বিবরণী
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              সকল মাঠ কর্মকর্তার সাপ্তাহিক ঋণ আদায়, বিতরণ, বকেয়া এবং আদায় হারের সার্বিক চিত্র
-            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs">
-              শাখার সার্বিক আদায় হার:{" "}
-              <span className={grandTotal.recoveryRatePercent >= 99 ? "text-emerald-600 font-bold" : "text-amber-600 font-bold"}>
-                {toBanglaDigits(grandTotal.recoveryRatePercent)}%
-              </span>
+          <div className="flex items-center gap-2">
+            <div className="text-xs font-bold text-black border border-black px-2 py-1 bg-white">
+              শাখার আদায় হার: {toBanglaDigits(grandTotal.recoveryRatePercent)}%
             </div>
             <button
               onClick={onOpenAddOfficer}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-100 text-black border border-black rounded text-xs font-bold transition-colors"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>মাঠ কর্মকর্তা যোগ করুন</span>
+              <span>মাঠ কর্মকর্তা যোগ</span>
             </button>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+        <div className="w-full overflow-hidden">
+          <table className="table-fixed w-full text-xs text-left border-collapse text-black bg-white">
+            <colgroup>
+              <col style={{ width: "4%" }} />   {/* ক্র: */}
+              <col style={{ width: "16%" }} />  {/* নাম ও কোড */}
+              <col style={{ width: "5%" }} />   {/* সমিতি */}
+              <col style={{ width: "7%" }} />   {/* ঋণী */}
+              <col style={{ width: "10%" }} />  {/* বিতরণ */}
+              <col style={{ width: "10%" }} />  {/* পাওনা */}
+              <col style={{ width: "10%" }} />  {/* আদায় */}
+              <col style={{ width: "6%" }} />   {/* হার */}
+              <col style={{ width: "8%" }} />   {/* বকেয়া */}
+              <col style={{ width: "8%" }} />   {/* সঞ্চয় */}
+              <col style={{ width: "9%" }} />   {/* স্থিতি */}
+              <col style={{ width: "7%" }} />   {/* অ্যাকশন */}
+            </colgroup>
             <thead>
-              <tr className="bg-slate-100/80 text-slate-700 border-b border-slate-200 font-bold">
-                <th className="py-2.5 px-3 text-center border-r border-slate-200 w-10">ক্রমিক</th>
-                <th className="py-2.5 px-3 border-r border-slate-200">কর্মকর্তার নাম ও কোড</th>
-                <th className="py-2.5 px-2 text-center border-r border-slate-200">সমিতি</th>
-                <th className="py-2.5 px-2 text-center border-r border-slate-200">ঋণী (সক্রিয়)</th>
-                <th className="py-2.5 px-3 text-right border-r border-slate-200">চলতি বিতরণ (৳)</th>
-                <th className="py-2.5 px-3 text-right border-r border-slate-200">মোট পাওনা (৳)</th>
-                <th className="py-2.5 px-3 text-right border-r border-slate-200">মোট আদায় (৳)</th>
-                <th className="py-2.5 px-2 text-center border-r border-slate-200">আদায় হার</th>
-                <th className="py-2.5 px-3 text-right border-r border-slate-200">সপ্তাহ শেষে বকেয়া</th>
-                <th className="py-2.5 px-3 text-right border-r border-slate-200">সঞ্চয় আদায়/ফেরত</th>
-                <th className="py-2.5 px-3 text-right border-r border-slate-200">ঋণ স্থিতি (৳)</th>
-                <th className="py-2.5 px-3 text-right border-r border-slate-200">নিট ক্যাশ ইনফ্লো</th>
-                <th className="py-2.5 px-2 text-center min-w-[140px]">অ্যাকশন</th>
+              <tr className="bg-white text-black border-b border-black font-bold text-center text-[10px] sm:text-xs">
+                <th className="py-1.5 px-1 border-r border-black">ক্র:</th>
+                <th className="py-1.5 px-2 border-r border-black text-left">কর্মকর্তার নাম ও কোড</th>
+                <th className="py-1.5 px-1 border-r border-black">সমিতি</th>
+                <th className="py-1.5 px-1 border-r border-black">ঋণী</th>
+                <th className="py-1.5 px-2 text-right border-r border-black">চলতি বিতরণ (৳)</th>
+                <th className="py-1.5 px-2 text-right border-r border-black">মোট পাওনা (৳)</th>
+                <th className="py-1.5 px-2 text-right border-r border-black">মোট আদায় (৳)</th>
+                <th className="py-1.5 px-1 border-r border-black">আদায় হার</th>
+                <th className="py-1.5 px-2 text-right border-r border-black">বকেয়া (৳)</th>
+                <th className="py-1.5 px-2 text-right border-r border-black">সঞ্চয় আদায়</th>
+                <th className="py-1.5 px-2 text-right border-r border-black">ঋণ স্থিতি (৳)</th>
+                <th className="py-1.5 px-1 text-center">অ্যাকশন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-black">
               {officers.length === 0 ? (
                 <tr>
-                  <td colSpan={13} className="py-12 text-center text-slate-500">
-                    <p className="font-semibold text-sm text-slate-700">কোনো কর্মকর্তার তথ্য নেই (খালি শিট)</p>
-                    <p className="text-xs text-slate-400 mt-1 mb-3">
+                  <td colSpan={12} className="py-8 text-center text-black">
+                    <p className="font-bold text-xs text-black">কোনো কর্মকর্তার তথ্য নেই (খালি শিট)</p>
+                    <p className="text-[10px] text-black mt-0.5 mb-2">
                       নতুন মাঠ কর্মকর্তা ও তাদের সমিতি যোগ করতে নিচের বাটনে ক্লিক করুন।
                     </p>
                     <button
                       onClick={onOpenAddOfficer}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-slate-100 text-black border border-black rounded text-xs font-bold transition-colors"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
                       মাঠ কর্মকর্তা যোগ করুন
@@ -200,83 +188,63 @@ export const MultiOfficerConsolidatedView: React.FC<MultiOfficerConsolidatedProp
               ) : (
                 officers.map((officer, idx) => {
                   const isSelected = selectedOfficerId === officer.officerId;
-                  const rate = officer.recoveryRatePercent;
-                  const badgeColor = 
-                    rate >= 99 ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
-                    rate >= 95 ? "bg-amber-50 text-amber-700 border-amber-200" :
-                    "bg-rose-50 text-rose-700 border-rose-200";
 
                   return (
                     <tr 
                       key={officer.officerId}
-                      className={`hover:bg-blue-50/50 transition-colors ${isSelected ? "bg-blue-50/70 font-medium" : ""}`}
+                      className={`hover:bg-slate-50 transition-colors border-b border-black text-[10px] sm:text-xs ${
+                        isSelected ? "bg-slate-100 font-bold" : ""
+                      }`}
                     >
-                      <td className="py-2.5 px-3 text-center border-r border-slate-200 text-slate-500">
+                      <td className="py-1.5 px-1 text-center border-r border-black font-medium">
                         {toBanglaDigits(idx + 1)}
                       </td>
-                      <td className="py-2.5 px-3 border-r border-slate-200 font-semibold text-slate-900">
+                      <td className="py-1.5 px-2 border-r border-black font-semibold truncate text-left" title={officer.officerName}>
                         <div>{officer.officerName}</div>
-                        <div className="text-[10px] text-slate-500 font-normal">{officer.officerCode || "FO"} • {officer.branchName}</div>
+                        <div className="text-[9px] text-black font-normal">{officer.officerCode || "FO"}</div>
                       </td>
-                      <td className="py-2.5 px-2 text-center border-r border-slate-200">
+                      <td className="py-1.5 px-1 text-center border-r border-black">
                         {toBanglaDigits(officer.samityCount)}
                       </td>
-                      <td className="py-2.5 px-2 text-center border-r border-slate-200">
+                      <td className="py-1.5 px-1 text-center border-r border-black">
                         <span className="font-semibold">{toBanglaDigits(officer.activeBorrowers)}</span>
-                        <span className="text-[10px] text-slate-400"> / {toBanglaDigits(officer.cumulativeBorrowers)}</span>
                       </td>
-                      <td className="py-2.5 px-3 text-right border-r border-slate-200 font-semibold text-indigo-700">
+                      <td className="py-1.5 px-2 text-right border-r border-black font-semibold">
                         {formatReportMoney(officer.disbursedThisWeek)}
                       </td>
-                      <td className="py-2.5 px-3 text-right border-r border-slate-200 font-semibold text-amber-800">
+                      <td className="py-1.5 px-2 text-right border-r border-black font-semibold">
                         {formatReportMoney(officer.totalDue)}
                       </td>
-                      <td className="py-2.5 px-3 text-right border-r border-slate-200 font-bold text-teal-700">
+                      <td className="py-1.5 px-2 text-right border-r border-black font-bold">
                         {formatReportMoney(officer.totalRecovered)}
                       </td>
-                      <td className="py-2.5 px-2 text-center border-r border-slate-200">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold border ${badgeColor}`}>
-                          {toBanglaDigits(rate)}%
-                        </span>
+                      <td className="py-1.5 px-1 text-center border-r border-black font-bold">
+                        {toBanglaDigits(officer.recoveryRatePercent)}%
                       </td>
-                      <td className="py-2.5 px-3 text-right border-r border-slate-200 text-rose-600 font-medium">
-                        {officer.overdueAmount > 0 ? (
-                          <div>
-                            <div>৳{formatReportMoney(officer.overdueAmount)}</div>
-                            <div className="text-[10px] text-rose-400">({toBanglaDigits(officer.overdueDefaultersCount)} জন)</div>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400">০</span>
-                        )}
+                      <td className="py-1.5 px-2 text-right border-r border-black font-medium">
+                        {officer.overdueAmount > 0 ? formatReportMoney(officer.overdueAmount) : "০"}
                       </td>
-                      <td className="py-2.5 px-3 text-right border-r border-slate-200 text-slate-700">
-                        <div className="text-emerald-700 font-medium">+৳{formatReportMoney(officer.savingsCollection)}</div>
-                        {officer.savingsRefund > 0 && (
-                          <div className="text-[10px] text-rose-500">-৳{formatReportMoney(officer.savingsRefund)}</div>
-                        )}
+                      <td className="py-1.5 px-2 text-right border-r border-black font-medium">
+                        {formatReportMoney(officer.savingsCollection)}
                       </td>
-                      <td className="py-2.5 px-3 text-right border-r border-slate-200 font-semibold text-slate-800">
-                        ৳{formatReportMoney(officer.totalEndingOutstanding)}
+                      <td className="py-1.5 px-2 text-right border-r border-black font-semibold">
+                        {formatReportMoney(officer.totalEndingOutstanding)}
                       </td>
-                      <td className="py-2.5 px-3 text-right border-r border-slate-200 font-bold text-slate-900">
-                        ৳{formatReportMoney(officer.netCashFlow)}
-                      </td>
-                      <td className="py-2.5 px-2 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className="py-1.5 px-1 text-center">
+                        <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => onManageOfficer(officer.officerId)}
-                            className="px-2 py-1 rounded text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1 transition-colors"
+                            className="px-1.5 py-0.5 rounded text-[10px] font-bold border border-black bg-white hover:bg-slate-100 text-black transition-colors"
                             title="সমিতি ও কিস্তির তথ্য সম্পাদনা"
                           >
-                            <Edit3 className="w-3 h-3" />
                             এন্ট্রি
                           </button>
                           <button
                             onClick={() => onSelectOfficer(officer.officerId)}
-                            className={`px-2 py-1 rounded text-[11px] font-semibold transition-all ${
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border border-black transition-colors ${
                               isSelected
-                                ? "bg-blue-600 text-white shadow-xs"
-                                : "bg-blue-50 hover:bg-blue-100 text-blue-700"
+                                ? "bg-black text-white"
+                                : "bg-white text-black hover:bg-slate-100"
                             }`}
                           >
                             {isSelected ? "বাছাইকৃত" : "২৭-কলাম"}
@@ -291,44 +259,41 @@ export const MultiOfficerConsolidatedView: React.FC<MultiOfficerConsolidatedProp
             {/* Grand Total Row */}
             {officers.length > 0 && (
               <tfoot>
-                <tr className="bg-slate-800 text-white font-bold border-t-2 border-slate-900 text-xs">
-                  <td colSpan={2} className="py-3 px-3 text-center border-r border-slate-700">
-                    সর্বমোট (শাখা সমন্বিত)
+                <tr className="bg-white text-black font-bold border-t-2 border-black text-xs">
+                  <td colSpan={2} className="py-2 px-2 text-center border-r border-black font-bold">
+                    সর্বমোট
                   </td>
-                  <td className="py-3 px-2 text-center border-r border-slate-700">
+                  <td className="py-2 px-1 text-center border-r border-black">
                     {toBanglaDigits(grandTotal.samityCount)}
                   </td>
-                  <td className="py-3 px-2 text-center border-r border-slate-700">
+                  <td className="py-2 px-1 text-center border-r border-black">
                     {toBanglaDigits(grandTotal.activeBorrowers)}
                   </td>
-                  <td className="py-3 px-3 text-right border-r border-slate-700 text-indigo-200">
+                  <td className="py-2 px-2 text-right border-r border-black font-bold">
                     {formatReportMoney(grandTotal.disbursedThisWeek)}
                   </td>
-                  <td className="py-3 px-3 text-right border-r border-slate-700 text-amber-200">
+                  <td className="py-2 px-2 text-right border-r border-black font-bold">
                     {formatReportMoney(grandTotal.totalDue)}
                   </td>
-                  <td className="py-3 px-3 text-right border-r border-slate-700 text-emerald-300 font-extrabold">
+                  <td className="py-2 px-2 text-right border-r border-black font-extrabold">
                     {formatReportMoney(grandTotal.totalRecovered)}
                   </td>
-                  <td className="py-3 px-2 text-center border-r border-slate-700 text-emerald-300">
+                  <td className="py-2 px-1 text-center border-r border-black font-bold">
                     {toBanglaDigits(grandTotal.recoveryRatePercent)}%
                   </td>
-                  <td className="py-3 px-3 text-right border-r border-slate-700 text-rose-300">
+                  <td className="py-2 px-2 text-right border-r border-black font-bold">
                     {formatReportMoney(grandTotal.overdueAmount)}
                   </td>
-                  <td className="py-3 px-3 text-right border-r border-slate-700 text-teal-200">
-                    +৳{formatReportMoney(grandTotal.savingsCollection)}
+                  <td className="py-2 px-2 text-right border-r border-black font-bold">
+                    {formatReportMoney(grandTotal.savingsCollection)}
                   </td>
-                  <td className="py-3 px-3 text-right border-r border-slate-700">
-                    ৳{formatReportMoney(grandTotal.totalEndingOutstanding)}
+                  <td className="py-2 px-2 text-right border-r border-black font-bold">
+                    {formatReportMoney(grandTotal.totalEndingOutstanding)}
                   </td>
-                  <td className="py-3 px-3 text-right border-r border-slate-700 text-amber-300 font-extrabold">
-                    ৳{formatReportMoney(grandTotal.netCashFlow)}
-                  </td>
-                  <td className="py-3 px-2 text-center">
+                  <td className="py-2 px-1 text-center font-bold">
                     <button
                       onClick={() => onSelectOfficer("ALL")}
-                      className="text-[11px] text-blue-200 underline hover:text-white"
+                      className="text-[10px] underline font-bold"
                     >
                       সকল
                     </button>

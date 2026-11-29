@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { UserPlus, X, Check, Users } from "lucide-react";
+import { UserPlus, X, Check } from "lucide-react";
 import { OfficerDataset } from "@/lib/sample-data";
 
 interface AddOfficerModalProps {
@@ -88,29 +88,24 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="px-5 py-4 bg-blue-700 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <UserPlus className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm">নতুন মাঠ কর্মকর্তা যোগ করুন</h3>
-              <p className="text-[11px] text-blue-100">শাখা: {branchName}</p>
-            </div>
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+      <div className="bg-white text-black border border-black max-w-md w-full overflow-hidden shadow-2xl">
+        <div className="px-4 py-3 bg-white text-black border-b border-black flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <UserPlus className="w-4 h-4 text-black" />
+            <h3 className="font-bold text-sm text-black">নতুন মাঠ কর্মকর্তা যোগ করুন</h3>
           </div>
           <button
             onClick={onClose}
-            className="text-blue-200 hover:text-white p-1 rounded-lg hover:bg-white/10"
+            className="text-black hover:bg-slate-100 p-1"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-4 space-y-3 text-xs bg-white text-black">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-black mb-1">
               মাঠ কর্মকর্তার পুরো নাম *
             </label>
             <input
@@ -118,7 +113,7 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
               value={officerName}
               onChange={(e) => setOfficerName(e.target.value)}
               placeholder="যেমন: মোঃ রফিকুল ইসলাম"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 border border-black text-xs font-bold text-black bg-white focus:outline-none"
               required
               autoFocus
             />
@@ -126,7 +121,7 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label className="block font-bold text-black mb-1">
                 কর্মকর্তার কোড / আইডি *
               </label>
               <input
@@ -134,12 +129,12 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
                 value={officerCode}
                 onChange={(e) => setOfficerCode(e.target.value)}
                 placeholder="যেমন: FO-101"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-2.5 py-1.5 border border-black text-xs font-bold text-black bg-white focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label className="block font-bold text-black mb-1">
                 মোবাইল নম্বর
               </label>
               <input
@@ -147,13 +142,13 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="০১৭xxxxxxxx"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"
+                className="w-full px-2.5 py-1.5 border border-black text-xs text-black bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-black mb-1">
               প্রথম সমিতির নাম (ঐচ্ছিক)
             </label>
             <input
@@ -161,22 +156,21 @@ export const AddOfficerModal: React.FC<AddOfficerModalProps> = ({
               value={initialSamityName}
               onChange={(e) => setInitialSamityName(e.target.value)}
               placeholder="যেমন: শাপলা মহিলা সমিতি"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"
+              className="w-full px-2.5 py-1.5 border border-black text-xs text-black bg-white"
             />
-            <p className="text-[10px] text-slate-400 mt-1">খালি রাখলে স্বয়ংক্রিয় সমিতি ১ তৈরি হবে।</p>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
+              className="px-3 py-1.5 border border-black text-black bg-white hover:bg-slate-100 font-bold"
             >
               বাতিল
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
+              className="px-4 py-1.5 bg-black text-white hover:bg-slate-800 font-bold flex items-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               কর্মকর্তা যুক্ত করুন

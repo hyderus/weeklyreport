@@ -9,7 +9,6 @@ import {
   Printer, 
   Trash2,
   Building2,
-  MapPin,
   Edit2,
   UserPlus
 } from "lucide-react";
@@ -106,7 +105,7 @@ export default function WeeklyReportHomePage() {
   };
 
   const handlePurgeAllData = () => {
-    if (confirm("আপনি কি নিশ্চিত সমস্ত কর্মকর্তার ডাটা মুছে ফেলতে (Purge) চান?")) {
+    if (confirm("আপনি কি নিশ্চিত সমস্ত কর্মকর্তার ডাটা মুছে ফেলতে চান?")) {
       handleUpdateOfficersData([]);
       setSelectedOfficerId("ALL");
     }
@@ -154,25 +153,27 @@ export default function WeeklyReportHomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Navbar */}
-      <header className="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center font-bold text-white shadow-xs">
-              <FileSpreadsheet className="w-6 h-6" />
+    <div className="min-h-screen flex flex-col bg-white text-black font-normal">
+      {/* Top Navbar - Clean White Background, Black Text and Borders */}
+      <header className="no-print bg-white text-black border-b border-black sticky top-0 z-50">
+        <div className="w-full px-3 sm:px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="w-8 h-8 bg-black text-white flex items-center justify-center font-bold">
+              <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="font-bold text-sm sm:text-base leading-tight">
-                MFI Weekly Report Engine
-              </h1>
-              <div className="flex items-center gap-2 text-[11px] text-slate-300">
-                <span className="font-semibold text-white">{branchInfo.branchName}</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-slate-400 truncate max-w-[200px]">{branchInfo.branchAddress}</span>
+              <div className="flex items-center gap-2">
+                <h1 className="font-bold text-sm sm:text-base leading-tight text-black">
+                  {branchInfo.orgName}
+                </h1>
+                <span className="text-black">•</span>
+                <span className="font-bold text-xs sm:text-sm text-black">{branchInfo.branchName}</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] text-black">
+                <span className="truncate max-w-[260px]">{branchInfo.branchAddress}</span>
                 <button
                   onClick={() => setIsBranchModalOpen(true)}
-                  className="text-blue-400 hover:text-blue-300 underline flex items-center gap-1 font-medium ml-1"
+                  className="text-black underline font-bold flex items-center gap-0.5 ml-1"
                   title="শাখা ও ঠিকানা সম্পাদনা করুন"
                 >
                   <Edit2 className="w-2.5 h-2.5" />
@@ -186,22 +187,22 @@ export default function WeeklyReportHomePage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsAddOfficerModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1.5 bg-black hover:bg-slate-800 text-white text-xs font-bold transition-colors"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>+ কর্মকর্তা যোগ</span>
             </button>
             <button
               onClick={() => setIsBranchModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold shadow-xs transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-100 text-black border border-black text-xs font-bold transition-colors"
             >
-              <Building2 className="w-3.5 h-3.5 text-blue-400" />
+              <Building2 className="w-3.5 h-3.5" />
               <span>শাখার ঠিকানা</span>
             </button>
             {officersData.length > 0 && (
               <button
                 onClick={handlePurgeAllData}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-rose-600/80 hover:bg-rose-600 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+                className="flex items-center gap-1 px-2 py-1.5 bg-white hover:bg-slate-100 text-black border border-black text-xs font-bold transition-colors"
                 title="সমস্ত ডাটা খালি করুন"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -209,7 +210,7 @@ export default function WeeklyReportHomePage() {
             )}
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+              className="flex items-center gap-1 px-3 py-1.5 bg-black hover:bg-slate-800 text-white text-xs font-bold transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>প্রিন্ট</span>
@@ -218,19 +219,19 @@ export default function WeeklyReportHomePage() {
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+      {/* Main Container - Full Width so all 25 columns breathe with zero sideways scroll */}
+      <main className="flex-1 w-full px-2 sm:px-4 py-3 space-y-3 bg-white text-black">
         {/* Filter Controls Bar */}
-        <div className="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="no-print bg-white p-2.5 border border-black space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-3">
               {/* Year Select */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-medium">বছর:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-bold text-black">বছর:</span>
                 <select
                   value={year}
                   onChange={(e) => setYear(Number(e.target.value))}
-                  className="px-2 py-1 border border-slate-300 rounded-md bg-white font-semibold text-slate-800"
+                  className="px-1.5 py-0.5 border border-black bg-white font-bold text-black"
                 >
                   <option value={2026}>২০২৬</option>
                   <option value={2025}>২০২৫</option>
@@ -239,12 +240,12 @@ export default function WeeklyReportHomePage() {
               </div>
 
               {/* Month Select */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-medium">মাস:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-bold text-black">মাস:</span>
                 <select
                   value={monthIndex}
                   onChange={(e) => setMonthIndex(Number(e.target.value))}
-                  className="px-2 py-1 border border-slate-300 rounded-md bg-white font-semibold text-slate-800"
+                  className="px-1.5 py-0.5 border border-black bg-white font-bold text-black"
                 >
                   {BANGLA_MONTHS.map((m, idx) => (
                     <option key={m} value={idx}>
@@ -255,28 +256,28 @@ export default function WeeklyReportHomePage() {
               </div>
 
               {/* Week Select */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-medium">সপ্তাহ:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-bold text-black">সপ্তাহ:</span>
                 <select
                   value={weekNo}
                   onChange={(e) => setWeekNo(Number(e.target.value))}
-                  className="px-2 py-1 border border-slate-300 rounded-md bg-white font-semibold text-blue-700"
+                  className="px-1.5 py-0.5 border border-black bg-white font-bold text-black"
                 >
-                  <option value={1}>১ম সপ্তাহ (১ - ৭ তারিখ)</option>
-                  <option value={2}>২য় সপ্তাহ (৮ - ১৪ তারিখ)</option>
-                  <option value={3}>৩য় সপ্তাহ (১৫ - ২১ তারিখ)</option>
-                  <option value={4}>৪র্থ সপ্তাহ (২২ - ২৮ তারিখ)</option>
+                  <option value={1}>১ম সপ্তাহ (১ - ৭)</option>
+                  <option value={2}>২য় সপ্তাহ (৮ - ১৪)</option>
+                  <option value={3}>৩য় সপ্তাহ (১৫ - ২১)</option>
+                  <option value={4}>৪র্থ সপ্তাহ (২২ - ২৮)</option>
                   <option value={5}>৫ম সপ্তাহ (২৯ - শেষ)</option>
                 </select>
               </div>
 
               {/* Officer Multi-Select / Filter */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-medium">কর্মকর্তা:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-bold text-black">কর্মকর্তা:</span>
                 <select
                   value={selectedOfficerId}
                   onChange={(e) => setSelectedOfficerId(e.target.value)}
-                  className="px-2.5 py-1 border border-blue-400 bg-blue-50/50 rounded-md font-bold text-blue-900"
+                  className="px-2 py-0.5 border border-black bg-white font-bold text-black"
                 >
                   <option value="ALL">সকল কর্মকর্তা (শাখা সমন্বিত)</option>
                   {officersData.map((o) => (
@@ -290,57 +291,57 @@ export default function WeeklyReportHomePage() {
 
             {/* Date Range & Branch Badge */}
             <div className="flex items-center gap-2">
-              <div className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
-                শাখা: <span className="text-slate-900 font-bold">{branchInfo.branchName}</span>
+              <div className="text-[11px] font-bold text-black border border-black px-2 py-0.5 bg-white">
+                শাখা: {branchInfo.branchName}
               </div>
-              <div className="text-[11px] font-semibold text-slate-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
-                সময়সীমা: <span className="text-blue-700 font-bold">{weekRange.dateRangeBangla}</span>
+              <div className="text-[11px] font-bold text-black border border-black px-2 py-0.5 bg-white">
+                সময়কাল: {weekRange.dateRangeBangla}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Clean 3 Tabs (Removed Calculator and Editor tabs as requested) */}
-        <div className="no-print flex flex-wrap border-b border-slate-200 gap-1 text-xs font-semibold">
+        {/* Clean 3 Tabs */}
+        <div className="no-print flex flex-wrap border-b border-black gap-1 text-xs font-bold">
           <button
             onClick={() => setActiveTab("consolidated")}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 border-t border-l border-r border-black transition-all ${
               activeTab === "consolidated"
-                ? "border-blue-600 text-blue-700 bg-white rounded-t-lg shadow-2xs font-bold"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
+                ? "bg-black text-white"
+                : "bg-white text-black hover:bg-slate-100"
             }`}
           >
-            <Layers className="w-4 h-4" />
+            <Layers className="w-3.5 h-3.5" />
             <span>সমন্বিত ড্যাশবোর্ড ও তুলনা</span>
           </button>
 
           <button
             onClick={() => setActiveTab("loan27")}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 border-t border-l border-r border-black transition-all ${
               activeTab === "loan27"
-                ? "border-blue-600 text-blue-700 bg-white rounded-t-lg shadow-2xs font-bold"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
+                ? "bg-black text-white"
+                : "bg-white text-black hover:bg-slate-100"
             }`}
           >
-            <TableProperties className="w-4 h-4" />
+            <TableProperties className="w-3.5 h-3.5" />
             <span>অফিসিয়াল ঋণ বিবরণী (২৭ কলাম)</span>
           </button>
 
           <button
             onClick={() => setActiveTab("savings16")}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 border-t border-l border-r border-black transition-all ${
               activeTab === "savings16"
-                ? "border-blue-600 text-blue-700 bg-white rounded-t-lg shadow-2xs font-bold"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
+                ? "bg-black text-white"
+                : "bg-white text-black hover:bg-slate-100"
             }`}
           >
-            <PiggyBank className="w-4 h-4" />
+            <PiggyBank className="w-3.5 h-3.5" />
             <span>সাপ্তাহিক সঞ্চয় বিবরণী (১৬ কলাম)</span>
           </button>
         </div>
 
         {/* Tab Content Rendering */}
-        <div>
+        <div className="w-full">
           {activeTab === "consolidated" && (
             <MultiOfficerConsolidatedView
               consolidatedData={consolidated}
@@ -408,8 +409,8 @@ export default function WeeklyReportHomePage() {
       />
 
       {/* Footer */}
-      <footer className="no-print mt-auto py-4 bg-white border-t border-slate-200 text-center text-xs text-slate-500">
-        <p>MFI Weekly Report Engine & Multi-Officer Consolidation Module • Standalone Project</p>
+      <footer className="no-print mt-auto py-2 bg-white border-t border-black text-center text-xs text-black">
+        <p>{branchInfo.orgName} • সাপ্তাহিক প্রতিবেদন ও একাধিক মাঠ কর্মকর্তার সমন্বিত রিপোর্ট জেনারেটর</p>
       </footer>
     </div>
   );
