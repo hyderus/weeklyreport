@@ -108,6 +108,13 @@ export default function WeeklyReportHomePage() {
                   endingSavingsBalance: 0,
                 };
               }
+              // সপ্তাহ শেষে স্থিতি = (প্রারম্ভিক স্থিতি - এ সপ্তাহে পাওনা) + এ সপ্তাহে বিতরণ + সার্ভিস চার্জ ধার্য্য
+              const openBal = (baseRow.openingPrincipal || 0) + (baseRow.openingInterest || 0);
+              const dueBal = (baseRow.duePrincipal || 0) + (baseRow.dueInterest || 0);
+              const disThisWeek = (baseRow.disbursedThisWeek || 0);
+              const sCharge = (baseRow.serviceChargeAssessed || 0);
+              baseRow.endingPrincipal = Math.max(0, (openBal - dueBal) + disThisWeek + sCharge);
+              baseRow.endingInterest = 0;
               return baseRow;
             }),
           }));
@@ -379,8 +386,8 @@ export default function WeeklyReportHomePage() {
 
       const recTotal = (targetRow.recoveredTotal || 0);
 
-      // Ending balance = opening + disbursement + service charge - recovery
-      targetRow.endingPrincipal = Math.max(0, openBal + disThisWeek + sCharge - recTotal);
+      // সপ্তাহ শেষে স্থিতি = (প্রারম্ভিক স্থিতি - এ সপ্তাহে পাওনা) + এ সপ্তাহে বিতরণ + সার্ভিস চার্জ ধার্য্য
+      targetRow.endingPrincipal = Math.max(0, (openBal - dueBal) + disThisWeek + sCharge);
       targetRow.endingInterest = 0;
 
       // Overdue

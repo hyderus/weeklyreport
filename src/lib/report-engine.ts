@@ -355,8 +355,11 @@ export function calculateRowBalances(input: {
   const recoveredP = Math.round(input.recoveredTotal * pRatio);
   const recoveredI = input.recoveredTotal - recoveredP;
 
-  const endingPrincipal = Math.max(0, input.openingPrincipal + input.disbursedThisWeek - recoveredP);
-  const endingInterest = Math.max(0, input.openingInterest + input.serviceChargeAssessed - recoveredI);
+  const openBal = (input.openingPrincipal || 0) + (input.openingInterest || 0);
+  const dueBal = (input.duePrincipal || 0) + (input.dueInterest || 0);
+  // সপ্তাহ শেষে স্থিতি = (প্রারম্ভিক স্থিতি - এ সপ্তাহে পাওনা) + এ সপ্তাহে বিতরণ + সার্ভিস চার্জ ধার্য্য
+  const endingPrincipal = Math.max(0, (openBal - dueBal) + (input.disbursedThisWeek || 0) + (input.serviceChargeAssessed || 0));
+  const endingInterest = 0;
 
   const startOverdue = input.startOverdueAmount || 0;
   const arrearPaid = input.recoveredArrear || 0;

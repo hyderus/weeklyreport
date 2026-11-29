@@ -222,7 +222,21 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
   const totalDisbursedThisWeek = rows.reduce((s, r) => s + (r.disbursedThisWeek || 0), 0);
   const totalServiceCharge = rows.reduce((s, r) => s + (r.serviceChargeAssessed || 0), 0);
 
-  const totalEndingPrincipal = rows.reduce((s, r) => s + (r.endingPrincipal || 0), 0);
+  // সপ্তাহ শেষে স্থিতি = (প্রারম্ভিক স্থিতি - এ সপ্তাহে পাওনা) + এ সপ্তাহে বিতরণ + সার্ভিস চার্জ ধার্য্য
+  const calcRowEndingPrincipal = (r: WeeklyLoanReportRowData) => {
+    const open = (r.openingPrincipal || 0) + (r.openingInterest || 0);
+    const due = (r.duePrincipal || 0) + (r.dueInterest || 0);
+    const dis = r.disbursedThisWeek || 0;
+    const sc = r.serviceChargeAssessed || 0;
+    return Math.max(0, (open - due) + dis + sc);
+  };
+
+  const totalEndingPrincipal = rows.reduce((s, r) => {
+    const end = r.endingPrincipal !== undefined && r.endingPrincipal > 0 
+      ? r.endingPrincipal 
+      : calcRowEndingPrincipal(r);
+    return s + end;
+  }, 0);
   const totalEndingInterest = rows.reduce((s, r) => s + (r.endingInterest || 0), 0);
 
   const totalEndingOverdueCount = rows.reduce((s, r) => s + (r.endingOverdueCount || 0), 0);
@@ -562,9 +576,9 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "serviceChargeAssessed", v) : undefined}
                     />
 
-                    {/* ১৮. সপ্তাহ শেষে স্থিতি */}
+                    {/* ১৮. সপ্তাহ শেষে স্থিতি - ফর্মুলা: (প্রারম্ভিক স্থিতি - এ সপ্তাহে পাওনা) + এ সপ্তাহে বিতরণ + সার্ভিস চার্জ ধার্য্য */}
                     <EditableNumberCell
-                      value={row.endingPrincipal || 0}
+                      value={row.endingPrincipal !== undefined && row.endingPrincipal > 0 ? row.endingPrincipal : calcRowEndingPrincipal(row)}
                       isBold
                       onChange={onUpdateRowField ? (v) => onUpdateRowField(row.id, "endingPrincipal", v) : undefined}
                     />

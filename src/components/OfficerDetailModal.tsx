@@ -102,14 +102,12 @@ export const OfficerDetailModal: React.FC<OfficerDetailModalProps> = ({
       const recP = Math.round((targetRow.recoveredTotal || 0) * pRatio);
       const recI = (targetRow.recoveredTotal || 0) - recP;
 
-      targetRow.endingPrincipal = Math.max(
-        0,
-        (targetRow.openingPrincipal || 0) + (targetRow.disbursedThisWeek || 0) - recP
-      );
-      targetRow.endingInterest = Math.max(
-        0,
-        (targetRow.openingInterest || 0) + (targetRow.serviceChargeAssessed || 0) - recI
-      );
+      const openBal = (targetRow.openingPrincipal || 0) + (targetRow.openingInterest || 0);
+      const disThisWeek = (targetRow.disbursedThisWeek || 0);
+      const sCharge = (targetRow.serviceChargeAssessed || 0);
+      // সপ্তাহ শেষে স্থিতি = (প্রারম্ভিক স্থিতি - এ সপ্তাহে পাওনা) + এ সপ্তাহে বিতরণ + সার্ভিস চার্জ ধার্য্য
+      targetRow.endingPrincipal = Math.max(0, (openBal - totalDue) + disThisWeek + sCharge);
+      targetRow.endingInterest = 0;
 
       if (targetRow.recoveredTotal < totalDue) {
         targetRow.endingOverdueAmount = totalDue - targetRow.recoveredTotal;

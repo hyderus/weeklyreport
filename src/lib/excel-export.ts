@@ -477,7 +477,8 @@ export async function exportLoanReportToExcel(
     const adv = r.recoveredAdvance || 0;
     const arr = r.recoveredArrear || 0;
     const recTot = due + adv + arr;
-    const endPrin = Math.max(0, openPrin + dis + sCharge - recTot);
+    // সপ্তাহ শেষে স্থিতি = (প্রারম্ভিক স্থিতি - এ সপ্তাহে পাওনা) + এ সপ্তাহে বিতরণ + সার্ভিস চার্জ ধার্য্য
+    const endPrin = Math.max(0, (openPrin - due) + dis + sCharge);
 
     row.getCell(1).value = idx + 1;
     row.getCell(1).alignment = { horizontal: "center" };
@@ -537,9 +538,9 @@ export async function exportLoanReportToExcel(
     row.getCell(15).font = { name: "Kalpurush", size: 8, bold: true };
     row.getCell(15).alignment = { horizontal: "right" };
 
-    // Col 16: সপ্তাহ শেষে স্থিতি -> EXCEL FORMULA: =K{r} + I{r} + J{r} - O{r}
+    // Col 16: সপ্তাহ শেষে স্থিতি -> EXCEL FORMULA: =(K{r} - L{r}) + I{r} + J{r}
     row.getCell(16).value = {
-      formula: `MAX(0, K${rIdx}+I${rIdx}+J${rIdx}-O${rIdx})`,
+      formula: `MAX(0, (K${rIdx}-L${rIdx})+I${rIdx}+J${rIdx})`,
       result: endPrin,
     };
     row.getCell(16).numFmt = "#,##0";
