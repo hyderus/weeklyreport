@@ -19,7 +19,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
   branchName = "প্রধান শাখা",
   branchAddress,
   weekRangeText = "",
-  fieldOfficerName = "সকল মাঠ কর্মকর্তা",
+  fieldOfficerName = "",
 }) => {
   const totalSamity = rows.length;
   const totalMembers = rows.reduce((s, r) => s + (r.activeBorrowers * 1.2 || 30), 0);
@@ -40,7 +40,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
           </div>
         )}
         <h2 className="text-sm font-bold text-black mt-1.5">সাপ্তাহিক সঞ্চয় স্থিতি, আদায় ও ফেরত বিবরণী</h2>
-        {fieldOfficerName && (
+        {fieldOfficerName && !fieldOfficerName.includes("সকল মাঠ কর্মকর্তা") && (
           <div className="text-[11px] text-black mt-0.5">
             <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
           </div>

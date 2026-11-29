@@ -22,7 +22,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
   branchAddress,
   reportTitle = "সাপ্তাহিক ঋণ আদায় ও বিতরণ বিবরণী",
   weekRangeText = "",
-  fieldOfficerName = "সকল মাঠ কর্মকর্তা",
+  fieldOfficerName = "",
   managerName = "শাখা ব্যবস্থাপক",
 }) => {
   // Aggregate calculations
@@ -73,7 +73,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
           </div>
         )}
         <h2 className="text-sm font-bold text-black mt-1.5">{reportTitle}</h2>
-        {fieldOfficerName && (
+        {fieldOfficerName && !fieldOfficerName.includes("সকল মাঠ কর্মকর্তা") && (
           <div className="text-[11px] text-black mt-0.5">
             <span>দায়িত্বপ্রাপ্ত: <strong>{fieldOfficerName}</strong></span>
           </div>

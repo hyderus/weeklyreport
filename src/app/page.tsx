@@ -371,7 +371,7 @@ export default function WeeklyReportHomePage() {
               branchName={branchInfo.branchName}
               branchAddress={branchInfo.branchAddress}
               weekRangeText={weekRange.dateRangeBangla}
-              fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : "সকল মাঠ কর্মকর্তা (একত্রে)"}
+              fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
               managerName={branchInfo.managerName}
             />
           )}
@@ -383,7 +383,7 @@ export default function WeeklyReportHomePage() {
               branchName={branchInfo.branchName}
               branchAddress={branchInfo.branchAddress}
               weekRangeText={weekRange.dateRangeBangla}
-              fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : "সকল মাঠ কর্মকর্তা (একত্রে)"}
+              fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
             />
           )}
         </div>
