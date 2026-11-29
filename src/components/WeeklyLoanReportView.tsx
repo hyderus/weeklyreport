@@ -110,10 +110,10 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
               <th colSpan={4} className="border border-black px-0.5 py-0.5">ঋণ গ্রহীতার সংখ্যা</th>
               <th colSpan={2} className="border border-black px-0.5 py-0.5">ঋণ বিতরণ</th>
               <th rowSpan={2} className="border border-black px-0.5 py-1">সার্ভিস চার্জ</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">প্রারম্ভিক স্থিতি<br/><span className="text-[8px] font-normal">(আসল / সুদ)</span></th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">চলতি পাওনা<br/><span className="text-[8px] font-normal">(আসল / সুদ)</span></th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1">প্রারম্ভিক স্থিতি</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1">চলতি পাওনা</th>
               <th colSpan={3} className="border border-black px-0.5 py-0.5">চলতি আদায়</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">সপ্তাহ শেষে স্থিতি<br/><span className="text-[8px] font-normal">(আসল / সুদ)</span></th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1">সপ্তাহ শেষে স্থিতি</th>
               <th colSpan={2} className="border border-black px-0.5 py-0.5">বকেয়া</th>
               <th colSpan={2} className="border border-black px-0.5 py-0.5">পূর্ণ পরিশোধ (চলতি)</th>
               <th colSpan={2} className="border border-black px-0.5 py-0.5">পূর্ণ পরিশোধ (এ পর্যন্ত)</th>
