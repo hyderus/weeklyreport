@@ -56,7 +56,7 @@ const EditableNumberCell: React.FC<{
   };
 
   return (
-    <td className={`border border-black px-0.5 py-0.5 text-${align} ${isBold ? "font-bold" : ""} ${className}`}>
+    <td className={`border border-black px-0.5 py-1.5 text-${align} ${isBold ? "font-bold" : ""} ${className}`}>
       {onChange ? (
         <>
           <input
@@ -101,7 +101,7 @@ const EditableTextCell: React.FC<{
   };
 
   return (
-    <td className={`border border-black px-1 py-0.5 font-medium text-left ${className}`} title={title}>
+    <td className={`border border-black px-1 py-1.5 font-medium text-left ${className}`} title={title}>
       {onChange ? (
         <>
           <input
@@ -222,37 +222,37 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
           <thead>
             {/* Header Row 1: Groups */}
             <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-b border-black text-center">
-              <th rowSpan={2} className="border border-black px-0.5 py-1">ক্রমিক</th>
-              <th rowSpan={2} className="border border-black px-1 py-1">সমিতির নাম</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">সমিতি</th>
-              <th colSpan={4} className="border border-black px-0.5 py-0.5">ঋণ গ্রহীতার সংখ্যা</th>
-              <th colSpan={2} className="border border-black px-0.5 py-0.5">ঋণ বিতরণ</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">সার্ভিস চার্জ</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">প্রারম্ভিক স্থিতি</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">চলতি পাওনা</th>
-              <th colSpan={3} className="border border-black px-0.5 py-0.5">চলতি আদায়</th>
-              <th rowSpan={2} className="border border-black px-0.5 py-1">সপ্তাহ শেষে স্থিতি</th>
-              <th colSpan={2} className="border border-black px-0.5 py-0.5">বকেয়া</th>
-              <th colSpan={2} className="border border-black px-0.5 py-0.5">পূর্ণ পরিশোধ (চলতি)</th>
-              <th colSpan={2} className="border border-black px-0.5 py-0.5">পূর্ণ পরিশোধ (এ পর্যন্ত)</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1.5">ক্রমিক</th>
+              <th rowSpan={2} className="border border-black px-1 py-1.5">সমিতির নাম</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1.5">সমিতি</th>
+              <th colSpan={4} className="border border-black px-0.5 py-1">ঋণ গ্রহীতার সংখ্যা</th>
+              <th colSpan={2} className="border border-black px-0.5 py-1">ঋণ বিতরণ</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1.5">সার্ভিস চার্জ</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1.5">প্রারম্ভিক স্থিতি</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1.5">চলতি পাওনা</th>
+              <th colSpan={3} className="border border-black px-0.5 py-1">চলতি আদায়</th>
+              <th rowSpan={2} className="border border-black px-0.5 py-1.5">সপ্তাহ শেষে স্থিতি</th>
+              <th colSpan={2} className="border border-black px-0.5 py-1">বকেয়া</th>
+              <th colSpan={2} className="border border-black px-0.5 py-1">পূর্ণ পরিশোধ (চলতি)</th>
+              <th colSpan={2} className="border border-black px-0.5 py-1">পূর্ণ পরিশোধ (এ পর্যন্ত)</th>
             </tr>
             {/* Header Row 2: Sub-columns */}
             <tr className="bg-[#FAF7F2] print:bg-white text-black font-semibold border-b border-black text-center">
-              <th className="border border-black px-0.5 py-0.5">এ পর্যন্ত</th>
-              <th className="border border-black px-0.5 py-0.5">বর্তমান</th>
-              <th className="border border-black px-0.5 py-0.5">এ সপ্তাহে</th>
-              <th className="border border-black px-0.5 py-0.5">খেলাপী</th>
-              <th className="border border-black px-0.5 py-0.5">গত সপ্তাহ</th>
-              <th className="border border-black px-0.5 py-0.5">এ সপ্তাহে</th>
-              <th className="border border-black px-0.5 py-0.5">অগ্রীম</th>
-              <th className="border border-black px-0.5 py-0.5">বকেয়া</th>
-              <th className="border border-black px-0.5 py-0.5">মোট আদায়</th>
-              <th className="border border-black px-0.5 py-0.5">ঋণী</th>
-              <th className="border border-black px-0.5 py-0.5">টাকা</th>
-              <th className="border border-black px-0.5 py-0.5">সংখ্যা</th>
-              <th className="border border-black px-0.5 py-0.5">টাকা</th>
-              <th className="border border-black px-0.5 py-0.5">সংখ্যা</th>
-              <th className="border border-black px-0.5 py-0.5">টাকা</th>
+              <th className="border border-black px-0.5 py-1">এ পর্যন্ত</th>
+              <th className="border border-black px-0.5 py-1">বর্তমান</th>
+              <th className="border border-black px-0.5 py-1">এ সপ্তাহে</th>
+              <th className="border border-black px-0.5 py-1">খেলাপী</th>
+              <th className="border border-black px-0.5 py-1">গত সপ্তাহ</th>
+              <th className="border border-black px-0.5 py-1">এ সপ্তাহে</th>
+              <th className="border border-black px-0.5 py-1">অগ্রীম</th>
+              <th className="border border-black px-0.5 py-1">বকেয়া</th>
+              <th className="border border-black px-0.5 py-1">মোট আদায়</th>
+              <th className="border border-black px-0.5 py-1">ঋণী</th>
+              <th className="border border-black px-0.5 py-1">টাকা</th>
+              <th className="border border-black px-0.5 py-1">সংখ্যা</th>
+              <th className="border border-black px-0.5 py-1">টাকা</th>
+              <th className="border border-black px-0.5 py-1">সংখ্যা</th>
+              <th className="border border-black px-0.5 py-1">টাকা</th>
             </tr>
           </thead>
           <tbody>
@@ -272,8 +272,8 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                 const endCombined = (row.endingPrincipal || 0) + (row.endingInterest || 0);
 
                 return (
-                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 group">
-                    <td className="border border-black px-0.5 py-0.5 text-center font-medium relative">
+                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-black/5 group h-7">
+                    <td className="border border-black px-0.5 py-1.5 text-center font-medium relative">
                       {toBanglaDigits(idx + 1)}
                       {onDeleteRow && (
                         <button
@@ -380,17 +380,17 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                     />
 
                     {/* সপ্তাহ শেষে স্থিতি (Auto-Calculated Single Number, No Subline) */}
-                    <td className="border border-black px-0.5 py-0.5 text-right font-semibold">
+                    <td className="border border-black px-0.5 py-1.5 text-right font-semibold">
                       {formatReportMoney(endCombined)}
                     </td>
 
                     {/* বকেয়া ঋণী (Auto-Calculated) */}
-                    <td className="border border-black px-0.5 py-0.5 text-center">
+                    <td className="border border-black px-0.5 py-1.5 text-center">
                       {row.endingOverdueCount > 0 ? toBanglaDigits(row.endingOverdueCount) : "-"}
                     </td>
 
                     {/* বকেয়া টাকা (Auto-Calculated) */}
-                    <td className="border border-black px-0.5 py-0.5 text-right">
+                    <td className="border border-black px-0.5 py-1.5 text-right">
                       {row.endingOverdueAmount > 0 ? formatReportMoney(row.endingOverdueAmount) : "-"}
                     </td>
 
@@ -425,71 +425,71 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
             )}
           </tbody>
           <tfoot>
-            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black">
-              <td colSpan={2} className="border border-black px-1 py-1 text-center font-bold">
+            <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-t-2 border-black h-8">
+              <td colSpan={2} className="border border-black px-1 py-1.5 text-center font-bold">
                 সর্বমোট
               </td>
-              <td className="border border-black px-0.5 py-1 text-center">
+              <td className="border border-black px-0.5 py-1.5 text-center">
                 {toBanglaDigits(totalSamityCount)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-center">
+              <td className="border border-black px-0.5 py-1.5 text-center">
                 {toBanglaDigits(totalCumulativeBorrowers)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-center font-bold">
+              <td className="border border-black px-0.5 py-1.5 text-center font-bold">
                 {toBanglaDigits(totalActiveBorrowers)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-center">
+              <td className="border border-black px-0.5 py-1.5 text-center">
                 {toBanglaDigits(totalThisWeekNewBorrowers)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-center">
+              <td className="border border-black px-0.5 py-1.5 text-center">
                 {toBanglaDigits(totalThisWeekDefaulters)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right">
+              <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalPastDisbursedPrincipal)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right font-bold">
+              <td className="border border-black px-0.5 py-1.5 text-right font-bold">
                 {formatReportMoney(totalDisbursedThisWeek)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right">
+              <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalServiceChargeAssessed)}
               </td>
               {/* Grand Merged প্রারম্ভিক স্থিতি (Clean Single Number) */}
-              <td className="border border-black px-0.5 py-1 text-right font-bold">
+              <td className="border border-black px-0.5 py-1.5 text-right font-bold">
                 {formatReportMoney(totalOpeningCombined)}
               </td>
               {/* Grand Merged চলতি পাওনা (Clean Single Number) */}
-              <td className="border border-black px-0.5 py-1 text-right font-bold">
+              <td className="border border-black px-0.5 py-1.5 text-right font-bold">
                 {formatReportMoney(totalDueCombined)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right">
+              <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalRecoveredAdvance)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right">
+              <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalRecoveredArrear)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right font-extrabold">
+              <td className="border border-black px-0.5 py-1.5 text-right font-extrabold">
                 {formatReportMoney(totalRecoveredTotal)}
               </td>
               {/* Grand Merged সপ্তাহ শেষে স্থিতি (Clean Single Number) */}
-              <td className="border border-black px-0.5 py-1 text-right font-bold">
+              <td className="border border-black px-0.5 py-1.5 text-right font-bold">
                 {formatReportMoney(totalEndingCombined)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-center">
+              <td className="border border-black px-0.5 py-1.5 text-center">
                 {toBanglaDigits(totalEndingOverdueCount)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right">
+              <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalEndingOverdueAmount)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-center">
+              <td className="border border-black px-0.5 py-1.5 text-center">
                 {toBanglaDigits(totalClosedThisWeekCount)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right">
+              <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalClosedThisWeekAmount)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-center">
+              <td className="border border-black px-0.5 py-1.5 text-center">
                 {toBanglaDigits(totalClosedCumulativeCount)}
               </td>
-              <td className="border border-black px-0.5 py-1 text-right">
+              <td className="border border-black px-0.5 py-1.5 text-right">
                 {formatReportMoney(totalClosedCumulativeAmount)}
               </td>
             </tr>

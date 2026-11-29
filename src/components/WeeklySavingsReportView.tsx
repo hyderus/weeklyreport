@@ -87,26 +87,26 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                 const ending = row.endingSavingsBalance || (opening + deposit - refund);
 
                 return (
-                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-slate-50">
-                    <td className="border border-black px-2 py-1 text-center font-medium">
+                  <tr key={row.id || idx} className="border-b border-black text-black hover:bg-slate-50 h-8">
+                    <td className="border border-black px-2 py-1.5 text-center font-medium">
                       {toBanglaDigits(idx + 1)}
                     </td>
-                    <td className="border border-black px-3 py-1 font-medium truncate text-left" title={row.samityOrOfficerName}>
+                    <td className="border border-black px-3 py-1.5 font-medium truncate text-left" title={row.samityOrOfficerName}>
                       {row.samityOrOfficerName}
                     </td>
-                    <td className="border border-black px-2 py-1 text-center">
+                    <td className="border border-black px-2 py-1.5 text-center">
                       {toBanglaDigits(Math.round(row.activeBorrowers * 1.2 || 30))}
                     </td>
-                    <td className="border border-black px-3 py-1 text-right font-medium">
+                    <td className="border border-black px-3 py-1.5 text-right font-medium">
                       {formatReportMoney(opening)}
                     </td>
-                    <td className="border border-black px-3 py-1 text-right font-semibold">
+                    <td className="border border-black px-3 py-1.5 text-right font-semibold">
                       +{formatReportMoney(deposit)}
                     </td>
-                    <td className="border border-black px-3 py-1 text-right font-medium">
+                    <td className="border border-black px-3 py-1.5 text-right font-medium">
                       {refund > 0 ? `-${formatReportMoney(refund)}` : "-"}
                     </td>
-                    <td className="border border-black px-3 py-1 text-right font-bold">
+                    <td className="border border-black px-3 py-1.5 text-right font-bold">
                       {formatReportMoney(ending)}
                     </td>
                   </tr>
