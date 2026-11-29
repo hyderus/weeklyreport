@@ -6,6 +6,25 @@ import { WeeklySavingsReportRowData } from "@/lib/report-engine";
 import { formatReportMoney, toBanglaDigits, toEnglishDigits, BANGLA_MONTHS } from "@/lib/date-utils";
 import { handleGridCellKeyDown } from "@/lib/grid-navigation";
 
+// Dynamic font-size & spacing helper for monetary values to prevent any cell clipping
+export const renderFitMoney = (amount: number, isBold: boolean = false, className: string = "") => {
+  if (!amount || amount === 0) return <span className="text-[8.5px]">-</span>;
+  const str = formatReportMoney(amount);
+  const len = str.length;
+  const fontFitClass = len >= 12
+    ? "text-[6.5px] tracking-tighter"
+    : len >= 10
+    ? "text-[7.5px] tracking-tighter"
+    : len >= 8
+    ? "text-[8px] tracking-tight"
+    : "text-[8.5px]";
+  return (
+    <span className={`whitespace-nowrap inline-block max-w-full ${isBold ? "font-bold" : ""} ${fontFitClass} ${className}`}>
+      {str}
+    </span>
+  );
+};
+
 // Inline Editable Number Cell Component
 const EditableNumberCell: React.FC<{
   value: number;
@@ -57,11 +76,19 @@ const EditableNumberCell: React.FC<{
   const displayBangla = value > 0 
     ? (align === "center" ? toBanglaDigits(value) : `${prefix}${formatReportMoney(value)}`) 
     : "-";
+  const displayLen = displayBangla.length;
+  const fontFitClass = displayLen >= 12
+    ? "text-[6.5px] tracking-tighter"
+    : displayLen >= 10
+    ? "text-[7.5px] tracking-tighter"
+    : displayLen >= 8
+    ? "text-[8px] tracking-tight"
+    : "text-[8.5px]";
 
   return (
-    <td className={`border border-black px-1 py-1.5 text-${align} ${isBold ? "font-bold" : ""} ${className}`}>
+    <td className={`border border-black px-0.5 py-1 text-${align} ${isBold ? "font-bold" : ""} ${className} overflow-hidden`}>
       {onChange ? (
-        <>
+        <div className={`w-full flex items-center ${align === "center" ? "justify-center" : align === "left" ? "justify-start" : "justify-end"} overflow-hidden`}>
           <input
             type="text"
             value={editing ? text : (value > 0 ? (align === "center" ? toBanglaDigits(value) : `${prefix}${formatReportMoney(value)}`) : "")}
@@ -70,12 +97,12 @@ const EditableNumberCell: React.FC<{
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             placeholder="-"
-            className={`w-full text-${align} bg-transparent border-0 outline-none p-0 text-black placeholder:text-black/30 hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden`}
+            className={`w-full text-${align} bg-transparent border-0 outline-none p-0 pr-0.5 text-black placeholder:text-black/30 hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden ${fontFitClass}`}
           />
-          <span className="hidden print:inline">{displayBangla}</span>
-        </>
+          <span className={`hidden print:inline whitespace-nowrap ${fontFitClass}`}>{displayBangla}</span>
+        </div>
       ) : (
-        <span>{displayBangla}</span>
+        <span className={`whitespace-nowrap inline-block max-w-full ${fontFitClass}`}>{displayBangla}</span>
       )}
     </td>
   );
@@ -122,11 +149,17 @@ const EditableTextCell: React.FC<{
   };
 
   const displayVal = toBanglaDigits(value);
+  const len = displayVal.length;
+  const fontFitClass = len >= 20
+    ? "text-[7.5px] tracking-tighter"
+    : len >= 14
+    ? "text-[8px] tracking-tight"
+    : "text-[8.5px]";
 
   return (
-    <td className={`border border-black px-1.5 py-1.5 font-medium text-left ${className}`} title={displayVal}>
+    <td className={`border border-black px-1 py-1 font-medium text-left ${className} overflow-hidden`} title={displayVal}>
       {onChange ? (
-        <>
+        <div className="w-full overflow-hidden flex items-center">
           <input
             type="text"
             value={editing ? text : displayVal}
@@ -134,12 +167,12 @@ const EditableTextCell: React.FC<{
             onBlur={handleBlur}
             onChange={(e) => setText(toBanglaDigits(e.target.value))}
             onKeyDown={handleKeyDown}
-            className="w-full text-left bg-transparent border-0 outline-none p-0 text-black hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden truncate"
+            className={`w-full text-left bg-transparent border-0 outline-none p-0 text-black hover:bg-black/5 focus:bg-white focus:ring-1 focus:ring-black rounded-none print:hidden truncate ${fontFitClass}`}
           />
-          <span className="hidden print:inline">{displayVal}</span>
-        </>
+          <span className={`hidden print:inline truncate ${fontFitClass}`}>{displayVal}</span>
+        </div>
       ) : (
-        <span className="truncate">{displayVal}</span>
+        <span className={`truncate block ${fontFitClass}`}>{displayVal}</span>
       )}
     </td>
   );
@@ -365,25 +398,25 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
       </div>
 
       {/* 16-Column Official Table Matching 1:1 with Original Form */}
-      <div className="w-full overflow-hidden">
-        <table className="table-fixed w-full border-collapse border border-black text-[9px] leading-tight text-black bg-[#FAF7F2] print:bg-white">
+      <div className="w-full overflow-x-auto print:overflow-visible">
+        <table className="table-fixed w-full min-w-[1000px] print:min-w-0 border-collapse border border-black text-[8.5px] leading-tight text-black bg-[#FAF7F2] print:bg-white">
           <colgroup>
-            <col style={{ width: "3.5%" }} />   {/* ১. নং */}
-            <col style={{ width: "13.5%" }} />  {/* ২. সমিতির/কর্মীর নাম ও নম্বর */}
-            <col style={{ width: "4.0%" }} />   {/* ৩. সমিতি সংখ্যা */}
-            <col style={{ width: "5.5%" }} />   {/* ৪. এ পর্যন্ত সদস্য */}
-            <col style={{ width: "5.5%" }} />   {/* ৫. যোগদানকারী (নতুন) */}
-            <col style={{ width: "5.0%" }} />   {/* ৬. দল ত্যাগকারী */}
-            <col style={{ width: "5.5%" }} />   {/* ৭. বর্তমান সদস্য */}
-            <col style={{ width: "6.5%" }} />   {/* ৮. সাপ্তাহিক সভায় উপস্থিত */}
-            <col style={{ width: "6.5%" }} />   {/* ৯. আংশিক উত্তোলনকারী */}
-            <col style={{ width: "6.0%" }} />   {/* ১০. উত্তোলন কারী */}
-            <col style={{ width: "5.5%" }} />   {/* ১১. সঞ্চয় খেলাপী */}
-            <col style={{ width: "6.5%" }} />   {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
-            <col style={{ width: "8.5%" }} />   {/* ১৩. প্রারম্ভিক স্থিতি */}
-            <col style={{ width: "8.5%" }} />   {/* ১৪. এ সপ্তাহে জমা */}
-            <col style={{ width: "8.0%" }} />   {/* ১৫. উত্তোলন */}
-            <col style={{ width: "8.0%" }} />   {/* ১৬. সপ্তাহ শেষে স্থিতি */}
+            <col style={{ width: "3.0%" }} />   {/* ১. নং */}
+            <col style={{ width: "13.0%" }} />  {/* ২. সমিতির/কর্মীর নাম ও নম্বর */}
+            <col style={{ width: "3.5%" }} />   {/* ৩. সমিতি সংখ্যা */}
+            <col style={{ width: "5.0%" }} />   {/* ৪. এ পর্যন্ত সদস্য */}
+            <col style={{ width: "5.0%" }} />   {/* ৫. যোগদানকারী (নতুন) */}
+            <col style={{ width: "4.5%" }} />   {/* ৬. দল ত্যাগকারী */}
+            <col style={{ width: "5.0%" }} />   {/* ৭. বর্তমান সদস্য */}
+            <col style={{ width: "6.0%" }} />   {/* ৮. সাপ্তাহিক সভায় উপস্থিত */}
+            <col style={{ width: "6.0%" }} />   {/* ৯. আংশিক উত্তোলনকারী */}
+            <col style={{ width: "5.5%" }} />   {/* ১০. উত্তোলন কারী */}
+            <col style={{ width: "5.0%" }} />   {/* ১১. সঞ্চয় খেলাপী */}
+            <col style={{ width: "6.0%" }} />   {/* ১২. এ সপ্তাহে সঞ্চয়কারী */}
+            <col style={{ width: "9.5%" }} />   {/* ১৩. প্রারম্ভিক স্থিতি */}
+            <col style={{ width: "9.5%" }} />   {/* ১৪. এ সপ্তাহে জমা */}
+            <col style={{ width: "9.0%" }} />   {/* ১৫. উত্তোলন */}
+            <col style={{ width: "9.5%" }} />   {/* ১৬. সপ্তাহ শেষে স্থিতি */}
           </colgroup>
           <thead>
             <tr className="bg-[#FAF7F2] print:bg-white text-black font-bold border-b border-black text-center h-8">
@@ -598,17 +631,17 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                 <td className="border border-black px-1 py-1.5 text-center">
                   {totalActiveSavers > 0 ? toBanglaDigits(totalActiveSavers) : "-"}
                 </td>
-                <td className="border border-black px-1.5 py-1.5 text-right font-medium">
-                  {formatReportMoney(totalOpeningSavings)}
+                <td className="border border-black px-1 py-1 text-right font-medium overflow-hidden">
+                  {renderFitMoney(totalOpeningSavings)}
                 </td>
-                <td className="border border-black px-1.5 py-1.5 text-right font-bold">
-                  {formatReportMoney(totalSavingsDeposit)}
+                <td className="border border-black px-1 py-1 text-right font-bold overflow-hidden">
+                  {renderFitMoney(totalSavingsDeposit, true)}
                 </td>
-                <td className="border border-black px-1.5 py-1.5 text-right">
-                  {formatReportMoney(totalSavingsRefund)}
+                <td className="border border-black px-1 py-1 text-right overflow-hidden">
+                  {renderFitMoney(totalSavingsRefund)}
                 </td>
-                <td className="border border-black px-1.5 py-1.5 text-right font-bold">
-                  {formatReportMoney(totalEndingSavings)}
+                <td className="border border-black px-1 py-1 text-right font-bold overflow-hidden">
+                  {renderFitMoney(totalEndingSavings, true)}
                 </td>
               </tr>
             </tfoot>
