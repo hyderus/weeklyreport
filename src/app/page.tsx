@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { DEFAULT_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
-import { consolidateOfficersWeeklyReport } from "@/lib/report-engine";
+import { consolidateOfficersWeeklyReport, WeeklyLoanReportRowData } from "@/lib/report-engine";
 import { BANGLA_MONTHS, getAutomaticWeekRange } from "@/lib/date-utils";
 import { MultiOfficerConsolidatedView } from "@/components/MultiOfficerConsolidatedView";
 import { WeeklyLoanReportView } from "@/components/WeeklyLoanReportView";
@@ -49,7 +49,46 @@ export default function WeeklyReportHomePage() {
       if (savedOfficers) {
         const parsed = JSON.parse(savedOfficers);
         if (Array.isArray(parsed)) {
-          setOfficersData(parsed);
+          // Sanitize any mock data with openingPrincipal 300000 & openingInterest 38100
+          const sanitized = parsed.map((officer: OfficerDataset) => ({
+            ...officer,
+            rows: officer.rows.map((r) => {
+              if (r.openingPrincipal === 300000 && r.openingInterest === 38100) {
+                return {
+                  ...r,
+                  cumulativeBorrowers: 0,
+                  activeBorrowers: 0,
+                  thisWeekNewBorrowers: 0,
+                  thisWeekDefaulters: 0,
+                  pastDisbursedPrincipal: 0,
+                  startOverdueCount: 0,
+                  startOverdueAmount: 0,
+                  openingPrincipal: 0,
+                  openingInterest: 0,
+                  duePrincipal: 0,
+                  dueInterest: 0,
+                  recoveredAdvance: 0,
+                  recoveredArrear: 0,
+                  recoveredTotal: 0,
+                  disbursedThisWeek: 0,
+                  serviceChargeAssessed: 0,
+                  endingPrincipal: 0,
+                  endingInterest: 0,
+                  endingOverdueCount: 0,
+                  endingOverdueAmount: 0,
+                  closedThisWeekCount: 0,
+                  closedThisWeekAmount: 0,
+                  closedCumulativeCount: 0,
+                  closedCumulativeAmount: 0,
+                  savingsCollection: 0,
+                  savingsRefund: 0,
+                  endingSavingsBalance: 0,
+                };
+              }
+              return r;
+            }),
+          }));
+          setOfficersData(sanitized);
         }
       }
 
@@ -116,6 +155,168 @@ export default function WeeklyReportHomePage() {
       handleUpdateOfficersData([]);
       setSelectedOfficerId("ALL");
     }
+  };
+
+  // Zero-out all numbers across all samities (Clean start)
+  const handleZeroOutAllData = () => {
+    if (confirm("আপনি কি নিশ্চিত সমস্ত হিসাবের সংখ্যা শূন্য (০) করতে চান?")) {
+      const updated = officersData.map((o) => ({
+        ...o,
+        rows: o.rows.map((r) => ({
+          ...r,
+          cumulativeBorrowers: 0,
+          activeBorrowers: 0,
+          thisWeekNewBorrowers: 0,
+          thisWeekDefaulters: 0,
+          pastDisbursedPrincipal: 0,
+          startOverdueCount: 0,
+          startOverdueAmount: 0,
+          openingPrincipal: 0,
+          openingInterest: 0,
+          duePrincipal: 0,
+          dueInterest: 0,
+          recoveredAdvance: 0,
+          recoveredArrear: 0,
+          recoveredTotal: 0,
+          disbursedThisWeek: 0,
+          serviceChargeAssessed: 0,
+          endingPrincipal: 0,
+          endingInterest: 0,
+          endingOverdueCount: 0,
+          endingOverdueAmount: 0,
+          closedThisWeekCount: 0,
+          closedThisWeekAmount: 0,
+          closedCumulativeCount: 0,
+          closedCumulativeAmount: 0,
+          savingsCollection: 0,
+          savingsRefund: 0,
+          endingSavingsBalance: 0,
+        })),
+      }));
+      handleUpdateOfficersData(updated);
+    }
+  };
+
+  // Direct table cell editing & autocalculation
+  const handleUpdateRowField = (rowId: string, field: keyof WeeklyLoanReportRowData, val: any) => {
+    const updated = officersData.map((officer) => {
+      const rowIndex = officer.rows.findIndex((r) => r.id === rowId);
+      if (rowIndex === -1) return officer;
+
+      const updatedRows = [...officer.rows];
+      const targetRow = { ...updatedRows[rowIndex] };
+      (targetRow as any)[field] = val;
+
+      // Autocalculate dependent financial values
+      const openBal = (targetRow.openingPrincipal || 0) + (targetRow.openingInterest || 0);
+      const disThisWeek = (targetRow.disbursedThisWeek || 0);
+      const dueBal = (targetRow.duePrincipal || 0) + (targetRow.dueInterest || 0);
+
+      if (field === "recoveredAdvance" || field === "recoveredArrear" || field === "duePrincipal" || field === "dueInterest") {
+        targetRow.recoveredTotal = dueBal + (targetRow.recoveredAdvance || 0) + (targetRow.recoveredArrear || 0);
+      }
+
+      const recTotal = (targetRow.recoveredTotal || 0);
+
+      // Ending balance = opening + disbursement - recovery
+      targetRow.endingPrincipal = Math.max(0, openBal + disThisWeek - recTotal);
+      targetRow.endingInterest = 0;
+
+      // Overdue
+      if (recTotal < dueBal) {
+        targetRow.endingOverdueAmount = dueBal - recTotal;
+        targetRow.endingOverdueCount = 1;
+      } else {
+        targetRow.endingOverdueAmount = 0;
+        targetRow.endingOverdueCount = 0;
+      }
+
+      updatedRows[rowIndex] = targetRow;
+      return { ...officer, rows: updatedRows };
+    });
+
+    handleUpdateOfficersData(updated);
+  };
+
+  // Add row directly from table view
+  const handleAddRowFromTable = () => {
+    let targetOfficerId = selectedOfficerId;
+    let updatedOfficers = [...officersData];
+
+    if (updatedOfficers.length === 0) {
+      const newOffId = `fo-${Date.now()}`;
+      const newOff: OfficerDataset = {
+        officerId: newOffId,
+        officerName: "মাঠ কর্মকর্তা ১",
+        officerCode: "FO-101",
+        branchName: branchInfo.branchName || "পাথরাইল শাখা",
+        phone: "",
+        rows: [],
+      };
+      updatedOfficers = [newOff];
+      targetOfficerId = newOffId;
+      setSelectedOfficerId(newOffId);
+    }
+
+    const officerIndex = targetOfficerId === "ALL" 
+      ? 0 
+      : updatedOfficers.findIndex((o) => o.officerId === targetOfficerId);
+
+    if (officerIndex !== -1) {
+      const targetOfficer = updatedOfficers[officerIndex];
+      const samityNum = targetOfficer.rows.length + 1;
+      const newRow: WeeklyLoanReportRowData = {
+        id: `s-${Date.now()}-${samityNum}`,
+        samityOrOfficerName: `সমিতি ${samityNum}`,
+        samityCode: `${targetOfficer.officerCode || "FO"}-0${samityNum}`,
+        officerId: targetOfficer.officerId,
+        officerName: targetOfficer.officerName,
+        samityCount: 1,
+        cumulativeBorrowers: 0,
+        activeBorrowers: 0,
+        thisWeekNewBorrowers: 0,
+        thisWeekDefaulters: 0,
+        pastDisbursedPrincipal: 0,
+        startOverdueCount: 0,
+        startOverdueAmount: 0,
+        openingPrincipal: 0,
+        openingInterest: 0,
+        duePrincipal: 0,
+        dueInterest: 0,
+        recoveredAdvance: 0,
+        recoveredArrear: 0,
+        recoveredTotal: 0,
+        disbursedThisWeek: 0,
+        serviceChargeAssessed: 0,
+        endingPrincipal: 0,
+        endingInterest: 0,
+        endingOverdueCount: 0,
+        endingOverdueAmount: 0,
+        closedThisWeekCount: 0,
+        closedThisWeekAmount: 0,
+        closedCumulativeCount: 0,
+        closedCumulativeAmount: 0,
+        savingsCollection: 0,
+        savingsRefund: 0,
+        endingSavingsBalance: 0,
+      };
+
+      updatedOfficers[officerIndex] = {
+        ...targetOfficer,
+        rows: [...targetOfficer.rows, newRow],
+      };
+
+      handleUpdateOfficersData(updatedOfficers);
+    }
+  };
+
+  // Delete row directly
+  const handleDeleteRowFromTable = (rowId: string) => {
+    const updated = officersData.map((o) => ({
+      ...o,
+      rows: o.rows.filter((r) => r.id !== rowId),
+    }));
+    handleUpdateOfficersData(updated);
   };
 
   // Date and Week filters
@@ -206,6 +407,15 @@ export default function WeeklyReportHomePage() {
               <Building2 className="w-3.5 h-3.5" />
               <span>শাখার ঠিকানা</span>
             </button>
+            {officersData.length > 0 && (
+              <button
+                onClick={handleZeroOutAllData}
+                className="flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-100 text-black border border-black text-xs font-bold transition-colors"
+                title="সমস্ত হিসাবের সংখ্যা ০ করুন"
+              >
+                <span>ডাটা ০ করুন</span>
+              </button>
+            )}
             {officersData.length > 0 && (
               <button
                 onClick={handlePurgeAllData}
@@ -373,6 +583,9 @@ export default function WeeklyReportHomePage() {
               weekRangeText={weekRange.dateRangeBangla}
               fieldOfficerName={currentOfficerObj ? `${currentOfficerObj.officerName} (${currentOfficerObj.officerCode})` : undefined}
               managerName={branchInfo.managerName}
+              onUpdateRowField={handleUpdateRowField}
+              onAddRow={handleAddRowFromTable}
+              onDeleteRow={handleDeleteRowFromTable}
             />
           )}
 
