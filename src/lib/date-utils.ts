@@ -60,38 +60,112 @@ export function formatReportMoney(amount: number | null | undefined): string {
   return toBanglaDigits(formatted);
 }
 
-export function getAutomaticWeekRange(yearNum: number, monthIdx: number, weekNum: number) {
-  const daysInMonth = new Date(yearNum, monthIdx + 1, 0).getDate();
-  let startDay = 1;
-  let endDay = 7;
+export interface WeekOption {
+  weekNum: number;
+  label: string;
+  startDate: Date;
+  endDate: Date;
+  startDay: number;
+  endDay: number;
+  dateRangeBangla: string;
+}
 
-  if (weekNum === 1) {
-    startDay = 1;
-    endDay = Math.min(7, daysInMonth);
-  } else if (weekNum === 2) {
-    startDay = 8;
-    endDay = Math.min(14, daysInMonth);
-  } else if (weekNum === 3) {
-    startDay = 15;
-    endDay = Math.min(21, daysInMonth);
-  } else if (weekNum === 4) {
-    startDay = 22;
-    endDay = Math.min(28, daysInMonth);
-  } else if (weekNum === 5) {
-    startDay = 29;
-    endDay = daysInMonth;
+export function getMonthWeeks(yearNum: number, monthIdx: number): WeekOption[] {
+  // In Bangladesh NGO/MFI operations, reporting weeks run from Sunday to Thursday (রবিবার হতে বৃহস্পতিবার).
+  // Friday and Saturday are weekly holidays.
+  const daysInMonth = new Date(yearNum, monthIdx + 1, 0).getDate();
+  const sundays: number[] = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    if (new Date(yearNum, monthIdx, d).getDay() === 0) {
+      sundays.push(d);
+    }
   }
 
-  const startDate = new Date(yearNum, monthIdx, startDay);
-  const endDate = new Date(yearNum, monthIdx, endDay, 23, 59, 59, 999);
+  const weekStartDays = sundays.length > 0 ? sundays : [1, 8, 15, 22];
+
+  return weekStartDays.map((sunDay, idx) => {
+    const weekNum = idx + 1;
+    const startDate = new Date(yearNum, monthIdx, sunDay);
+    // Sunday + 4 days = Thursday
+    const endDate = new Date(yearNum, monthIdx, sunDay + 4, 23, 59, 59, 999);
+
+    const sDay = startDate.getDate();
+    const sMonth = startDate.getMonth() + 1;
+    const sYear = startDate.getFullYear();
+
+    const eDay = endDate.getDate();
+    const eMonth = endDate.getMonth() + 1;
+    const eYear = endDate.getFullYear();
+
+    const sDayStr = sDay.toString().padStart(2, "0");
+    const sMonthStr = sMonth.toString().padStart(2, "0");
+    const sYearStr = sYear.toString();
+
+    const eDayStr = eDay.toString().padStart(2, "0");
+    const eMonthStr = eMonth.toString().padStart(2, "0");
+    const eYearStr = eYear.toString();
+
+    const dateRangeBangla = `${toBanglaDigits(sDayStr)}/${toBanglaDigits(sMonthStr)}/${toBanglaDigits(sYearStr)} হতে ${toBanglaDigits(eDayStr)}/${toBanglaDigits(eMonthStr)}/${toBanglaDigits(eYearStr)}`;
+
+    const weekPrefix =
+      weekNum === 1
+        ? "১ম সপ্তাহ"
+        : weekNum === 2
+        ? "২য় সপ্তাহ"
+        : weekNum === 3
+        ? "৩য় সপ্তাহ"
+        : weekNum === 4
+        ? "৪র্থ সপ্তাহ"
+        : `${toBanglaDigits(weekNum)}ম সপ্তাহ`;
+
+    const label = `${weekPrefix} (${toBanglaDigits(sDayStr)} - ${toBanglaDigits(eDayStr)})`;
+
+    return {
+      weekNum,
+      label,
+      startDate,
+      endDate,
+      startDay: sDay,
+      endDay: eDay,
+      dateRangeBangla,
+    };
+  });
+}
+
+export function getAutomaticWeekRange(yearNum: number, monthIdx: number, weekNum: number) {
+  const weeks = getMonthWeeks(yearNum, monthIdx);
+  if (weeks[weekNum - 1]) {
+    const w = weeks[weekNum - 1];
+    return {
+      startDate: w.startDate,
+      endDate: w.endDate,
+      startDay: w.startDay,
+      endDay: w.endDay,
+      daysInMonth: new Date(yearNum, monthIdx + 1, 0).getDate(),
+      dateRangeBangla: w.dateRangeBangla,
+    };
+  }
+
+  const daysInMonth = new Date(yearNum, monthIdx + 1, 0).getDate();
+  const sunDay = Math.min((weekNum - 1) * 7 + 1, daysInMonth);
+  const startDate = new Date(yearNum, monthIdx, sunDay);
+  const endDate = new Date(yearNum, monthIdx, sunDay + 4, 23, 59, 59, 999);
+
+  const sDayStr = startDate.getDate().toString().padStart(2, "0");
+  const sMonthStr = (startDate.getMonth() + 1).toString().padStart(2, "0");
+  const sYearStr = startDate.getFullYear().toString();
+
+  const eDayStr = endDate.getDate().toString().padStart(2, "0");
+  const eMonthStr = (endDate.getMonth() + 1).toString().padStart(2, "0");
+  const eYearStr = endDate.getFullYear().toString();
 
   return {
     startDate,
     endDate,
-    startDay,
-    endDay,
+    startDay: startDate.getDate(),
+    endDay: endDate.getDate(),
     daysInMonth,
-    dateRangeBangla: `${toBanglaDigits(startDay)}/${toBanglaDigits(monthIdx + 1)}/${toBanglaDigits(yearNum)} হতে ${toBanglaDigits(endDay)}/${toBanglaDigits(monthIdx + 1)}/${toBanglaDigits(yearNum)}`,
+    dateRangeBangla: `${toBanglaDigits(sDayStr)}/${toBanglaDigits(sMonthStr)}/${toBanglaDigits(sYearStr)} হতে ${toBanglaDigits(eDayStr)}/${toBanglaDigits(eMonthStr)}/${toBanglaDigits(eYearStr)}`,
   };
 }
 

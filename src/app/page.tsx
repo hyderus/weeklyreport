@@ -15,7 +15,7 @@ import {
 
 import { DEFAULT_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
 import { consolidateOfficersWeeklyReport, WeeklyLoanReportRowData } from "@/lib/report-engine";
-import { BANGLA_MONTHS, getAutomaticWeekRange, toBanglaDigits } from "@/lib/date-utils";
+import { BANGLA_MONTHS, getAutomaticWeekRange, getMonthWeeks, toBanglaDigits } from "@/lib/date-utils";
 import { MultiOfficerConsolidatedView } from "@/components/MultiOfficerConsolidatedView";
 import { WeeklyLoanReportView } from "@/components/WeeklyLoanReportView";
 import { WeeklySavingsReportView } from "@/components/WeeklySavingsReportView";
@@ -350,11 +350,16 @@ export default function WeeklyReportHomePage() {
   const [monthIndex, setMonthIndex] = useState<number>(now.getMonth());
   const [weekNo, setWeekNo] = useState<number>(4); // Week 4
 
+  // Available weeks in this month (Sunday to Thursday)
+  const weekOptions = useMemo(() => {
+    return getMonthWeeks(year, monthIndex);
+  }, [year, monthIndex]);
+
   // Header settings for project name, month, date range, and week number
   const [headerSettings, setHeaderSettings] = useState({
     projectName: "জাগরণ (সাধারণ ঋণ)",
     monthName: "নভেম্বর",
-    dateRange: "২২/১১/২০২৬ হতে ২৮/১১/২০২৬",
+    dateRange: "২২/১১/২০২৬ হতে ২৬/১১/২০২৬",
     weekNumber: "৪র্থ সপ্তাহ",
   });
 
@@ -377,8 +382,10 @@ export default function WeeklyReportHomePage() {
 
   // Keep header default fields in sync when navbar selectors change
   useEffect(() => {
+    const currentWeekOpt = weekOptions.find((w) => w.weekNum === weekNo);
     const weekText =
-      weekNo === 1
+      currentWeekOpt?.label.split(" ")[0] ||
+      (weekNo === 1
         ? "১ম সপ্তাহ"
         : weekNo === 2
         ? "২য় সপ্তাহ"
@@ -386,14 +393,15 @@ export default function WeeklyReportHomePage() {
         ? "৩য় সপ্তাহ"
         : weekNo === 4
         ? "৪র্থ সপ্তাহ"
-        : "৫ম সপ্তাহ";
+        : `${toBanglaDigits(weekNo)}ম সপ্তাহ`);
+
     setHeaderSettings((prev) => ({
       ...prev,
       monthName: BANGLA_MONTHS[monthIndex] || prev.monthName,
       dateRange: weekRange.dateRangeBangla || prev.dateRange,
       weekNumber: weekText,
     }));
-  }, [monthIndex, weekNo, weekRange.dateRangeBangla]);
+  }, [monthIndex, weekNo, weekRange.dateRangeBangla, weekOptions]);
 
   // Consolidate reports across all officers
   const consolidated = useMemo(() => {
@@ -545,11 +553,21 @@ export default function WeeklyReportHomePage() {
                   onChange={(e) => setWeekNo(Number(e.target.value))}
                   className="px-1.5 py-0.5 border border-black bg-white font-bold text-black"
                 >
-                  <option value={1}>১ম সপ্তাহ (১ - ৭)</option>
-                  <option value={2}>২য় সপ্তাহ (৮ - ১৪)</option>
-                  <option value={3}>৩য় সপ্তাহ (১৫ - ২১)</option>
-                  <option value={4}>৪র্থ সপ্তাহ (২২ - ২৮)</option>
-                  <option value={5}>৫ম সপ্তাহ (২৯ - শেষ)</option>
+                  {weekOptions.length > 0 ? (
+                    weekOptions.map((opt) => (
+                      <option key={opt.weekNum} value={opt.weekNum}>
+                        {opt.label}
+                      </option>
+                    ))
+                  ) : (
+                    <>
+                      <option value={1}>১ম সপ্তাহ (০১ - ০৫)</option>
+                      <option value={2}>২য় সপ্তাহ (০৮ - ১২)</option>
+                      <option value={3}>৩য় সপ্তাহ (১৫ - ১৯)</option>
+                      <option value={4}>৪র্থ সপ্তাহ (২২ - ২৬)</option>
+                      <option value={5}>৫ম সপ্তাহ (২৯ - ০৩)</option>
+                    </>
+                  )}
                 </select>
               </div>
 
