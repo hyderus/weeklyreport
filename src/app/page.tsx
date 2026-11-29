@@ -606,7 +606,7 @@ export default function WeeklyReportHomePage() {
             }`}
           >
             <TableProperties className="w-3.5 h-3.5" />
-            <span>সাপ্তাহিক ঋণ প্রতিবেদন (২৭ কলাম)</span>
+            <span>সাপ্তাহিক ঋণ প্রতিবেদন</span>
           </button>
 
           <button
