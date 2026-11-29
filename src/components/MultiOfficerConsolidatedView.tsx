@@ -170,7 +170,17 @@ export const MultiOfficerConsolidatedView: React.FC<MultiOfficerConsolidatedProp
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {officers.map((officer, idx) => {
+              {officers.length === 0 ? (
+                <tr>
+                  <td colSpan={13} className="py-8 text-center text-slate-500">
+                    <p className="font-semibold text-sm text-slate-700">কোনো কর্মকর্তার তথ্য নেই (খালি শিট)</p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      অনুগ্রহ করে &apos;কর্মকর্তা ও ডাটা এন্ট্রি এডিটর&apos; ট্যাব থেকে নতুন কর্মকর্তা বা সমিতির তথ্য যোগ করুন।
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                officers.map((officer, idx) => {
                 const isSelected = selectedOfficerId === officer.officerId;
                 const rate = officer.recoveryRatePercent;
                 const badgeColor = 
@@ -247,7 +257,7 @@ export const MultiOfficerConsolidatedView: React.FC<MultiOfficerConsolidatedProp
                     </td>
                   </tr>
                 );
-              })}
+              }))}
             </tbody>
             {/* Grand Total Row */}
             <tfoot>

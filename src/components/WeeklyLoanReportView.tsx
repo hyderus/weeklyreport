@@ -148,7 +148,17 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, idx) => (
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={25} className="border border-slate-300 py-8 text-center text-slate-500">
+                  <p className="font-semibold text-sm text-slate-700">কোনো ঋণ সমিতির তথ্য নেই (খালি শিট)</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    &apos;কর্মকর্তা ও ডাটা এন্ট্রি এডিটর&apos; ট্যাব থেকে তথ্য যোগ করলে এখানে ২৭-কলাম অফিসিয়াল বিবরণী প্রদর্শিত হবে।
+                  </p>
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, idx) => (
               <tr key={row.id || idx} className="hover:bg-slate-50 border-b border-slate-200">
                 <td className="border border-slate-300 px-1 py-1 text-center text-slate-500 font-medium">
                   {toBanglaDigits(idx + 1)}
@@ -231,7 +241,7 @@ export const WeeklyLoanReportView: React.FC<WeeklyLoanReportViewProps> = ({
                   {formatReportMoney(row.closedCumulativeAmount)}
                 </td>
               </tr>
-            ))}
+            )))}
           </tbody>
           <tfoot>
             <tr className="bg-slate-200/90 text-slate-900 font-bold border-t-2 border-slate-400">

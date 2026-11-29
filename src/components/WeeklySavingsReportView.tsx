@@ -50,7 +50,17 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows.map((row, idx) => {
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="border border-slate-300 py-8 text-center text-slate-500">
+                  <p className="font-semibold text-sm text-slate-700">কোনো সঞ্চয় সমিতির তথ্য নেই (খালি শিট)</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    &apos;কর্মকর্তা ও ডাটা এন্ট্রি এডিটর&apos; ট্যাব থেকে তথ্য যোগ করলে এখানে ১৬-কলাম সঞ্চয় বিবরণী প্রদর্শিত হবে।
+                  </p>
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, idx) => {
               const opening = (row.endingSavingsBalance || 100000) - (row.savingsCollection || 0) + (row.savingsRefund || 0);
               const deposit = row.savingsCollection || 0;
               const refund = row.savingsRefund || 0;
@@ -88,7 +98,7 @@ export const WeeklySavingsReportView: React.FC<WeeklySavingsReportViewProps> = (
                   </td>
                 </tr>
               );
-            })}
+            }))}
           </tbody>
           <tfoot>
             <tr className="bg-slate-800 text-white font-bold border-t-2 border-slate-900 text-xs">

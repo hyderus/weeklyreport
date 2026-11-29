@@ -251,7 +251,8 @@ export function consolidateOfficersWeeklyReport(
 
   const grandRecoveryRate = grandTotalDue > 0
     ? Math.round((grandTotalRecovered / grandTotalDue) * 10000) / 100
-    : 100;
+    : (officers.length > 0 ? 100 : 0);
+
 
   const totalInflow = grandTotalRecovered + grandSavingsCollection;
   const totalOutflow = grandDisbursed + grandSavingsRefund;

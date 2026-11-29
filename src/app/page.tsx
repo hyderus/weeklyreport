@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { 
   FileSpreadsheet, 
   Layers, 
@@ -9,16 +9,12 @@ import {
   Calculator, 
   SlidersHorizontal, 
   Printer, 
-  Calendar,
-  Building,
-  UserCheck,
-  Download,
-  RotateCcw
+  Trash2
 } from "lucide-react";
 
-import { SAMPLE_OFFICERS_DATA, OfficerDataset } from "@/lib/sample-data";
+import { DEFAULT_OFFICERS_DATA, DEMO_SAMPLE_OFFICERS, OfficerDataset } from "@/lib/sample-data";
 import { consolidateOfficersWeeklyReport } from "@/lib/report-engine";
-import { BANGLA_MONTHS, getAutomaticWeekRange, toBanglaDigits } from "@/lib/date-utils";
+import { BANGLA_MONTHS, getAutomaticWeekRange } from "@/lib/date-utils";
 import { MultiOfficerConsolidatedView } from "@/components/MultiOfficerConsolidatedView";
 import { WeeklyLoanReportView } from "@/components/WeeklyLoanReportView";
 import { WeeklySavingsReportView } from "@/components/WeeklySavingsReportView";
@@ -26,16 +22,62 @@ import { InteractiveCalculator } from "@/components/InteractiveCalculator";
 import { CustomDataEditor } from "@/components/CustomDataEditor";
 
 export default function WeeklyReportHomePage() {
-  const [officersData, setOfficersData] = useState<OfficerDataset[]>(SAMPLE_OFFICERS_DATA);
+  const [officersData, setOfficersData] = useState<OfficerDataset[]>(DEFAULT_OFFICERS_DATA);
   const [selectedOfficerId, setSelectedOfficerId] = useState<string>("ALL");
   const [activeTab, setActiveTab] = useState<"consolidated" | "loan27" | "savings16" | "calculator" | "editor">("consolidated");
+
+  // Load from localStorage on client mount if available
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("mfi_weekly_officers_data");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setOfficersData(parsed);
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
+
+  const handleUpdateOfficersData = (newData: OfficerDataset[]) => {
+    setOfficersData(newData);
+    try {
+      localStorage.setItem("mfi_weekly_officers_data", JSON.stringify(newData));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handlePurgeAllData = () => {
+    if (confirm("আপনি কি নিশ্চিত সমস্ত ডাটা মুছে ফেলতে (Purge) চান?")) {
+      setOfficersData([]);
+      try {
+        localStorage.removeItem("mfi_weekly_officers_data");
+      } catch (e) {
+        console.error(e);
+      }
+      setSelectedOfficerId("ALL");
+    }
+  };
+
+  const handleLoadDemo = () => {
+    setOfficersData(DEMO_SAMPLE_OFFICERS);
+    try {
+      localStorage.setItem("mfi_weekly_officers_data", JSON.stringify(DEMO_SAMPLE_OFFICERS));
+    } catch (e) {
+      console.error(e);
+    }
+    setSelectedOfficerId("ALL");
+  };
 
   // Date and Week filters
   const now = new Date();
   const [year, setYear] = useState<number>(now.getFullYear());
   const [monthIndex, setMonthIndex] = useState<number>(now.getMonth());
   const [weekNo, setWeekNo] = useState<number>(4); // Week 4
-  const [openingCash, setOpeningCash] = useState<number>(50000);
+  const [openingCash, setOpeningCash] = useState<number>(0);
 
   // Compute date range
   const weekRange = useMemo(() => {
@@ -71,11 +113,6 @@ export default function WeeklyReportHomePage() {
     window.print();
   };
 
-  const handleResetToSample = () => {
-    setOfficersData(SAMPLE_OFFICERS_DATA);
-    setSelectedOfficerId("ALL");
-  };
-
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Navbar */}
@@ -97,6 +134,16 @@ export default function WeeklyReportHomePage() {
 
           {/* Action buttons */}
           <div className="flex items-center gap-2">
+            {officersData.length > 0 && (
+              <button
+                onClick={handlePurgeAllData}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600/80 hover:bg-rose-600 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+                title="সমস্ত ডাটা খালি করুন"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>ডাটা মুছুন</span>
+              </button>
+            )}
             <button
               onClick={handlePrint}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
@@ -286,8 +333,9 @@ export default function WeeklyReportHomePage() {
           {activeTab === "editor" && (
             <CustomDataEditor
               officersData={officersData}
-              onUpdateOfficersData={setOfficersData}
-              onResetToSample={handleResetToSample}
+              onUpdateOfficersData={handleUpdateOfficersData}
+              onPurgeAll={handlePurgeAllData}
+              onLoadDemo={handleLoadDemo}
             />
           )}
         </div>
